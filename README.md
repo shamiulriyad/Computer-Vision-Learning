@@ -7,7 +7,7 @@
 <a href="https://shamiulriyad.github.io/Computer-Vision-Learning/"><img src="https://img.shields.io/badge/Live_Website-Visit-4357e6?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live website"></a>
 <a href="https://shamiulriyad.github.io/Computer-Vision-Learning/Day-4/convolution_lab.html"><img src="https://img.shields.io/badge/Convolution_Lab-Try_it_live-ffb534?style=for-the-badge&logo=html5&logoColor=black" alt="Convolution Lab: try it live"></a>
 <a href="https://shamiulriyad.github.io/Computer-Vision-Learning/Day-5/padding_stride_lab.html"><img src="https://img.shields.io/badge/Padding_%26_Stride_Lab-Try_it_live-e59400?style=for-the-badge&logo=html5&logoColor=white" alt="Padding and Stride Lab: try it live"></a>
-<a href="Day-5/README.md"><img src="https://img.shields.io/badge/New-Day_5_Padding_%26_Strides-0891b2?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Day-5 notes: padding and strides"></a>
+<a href="Day-6/README.md"><img src="https://img.shields.io/badge/New-Day_6_Pooling%2C_LeNet--5_%26_AlexNet-0891b2?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Day-6 notes: pooling, LeNet-5 and AlexNet"></a>
 
 <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11">
 <img src="https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white" alt="OpenCV">
@@ -27,13 +27,15 @@
 | 🌐 | **[Website](https://shamiulriyad.github.io/Computer-Vision-Learning/)** | Homepage with every day of the journey |
 | ▶️ | **[Convolution Lab (live)](https://shamiulriyad.github.io/Computer-Vision-Learning/Day-4/convolution_lab.html)** | Interactive page: watch a filter slide, then practise by hand |
 | 🧪 | **[Padding & Stride Lab (live)](https://shamiulriyad.github.io/Computer-Vision-Learning/Day-5/padding_stride_lab.html)** | Animated padding and stride, calculator, network planner, practice |
-| 🆕 | **[Day-5 notes](Day-5/README.md)** | Padding and strides: theory, formulas, Keras experiment |
+| 🆕 | **[Day-6 notes](Day-6/README.md)** | Pooling, LeNet-5 and AlexNet: every layer worked out by hand |
+| 📓 | **[Day-6 notebook](Day-6/pooling_lenet_alexnet.ipynb)** | Pooling tested against Keras, LeNet-5 trained and tested (98.12 %), AlexNet step by step |
+| 📙 | **[Day-5 notes](Day-5/README.md)** | Padding and strides: theory, formulas, Keras experiment |
 | 📓 | **[Day-5 notebook](Day-5/padding_and_strides_demo.ipynb)** | Same vs valid vs stride 2 on MNIST |
 | 📘 | **[Day-4 notes](Day-4/README.md)** | Convolution maths: worked example, formulas, sources |
 | 📗 | **[Day-3 notes](Day-3/README.md)** | CNN theory with diagrams and worked examples |
 | 📓 | **[Day-2 notebooks](Day-2/)** | 8 OpenCV notebooks |
 
-## 📚 What you will learn (48 topics)
+## 📚 What you will learn (60 topics)
 
 Every topic is marked ✅ and linked to the exact place it is taught. Click a topic to start.
 
@@ -116,18 +118,57 @@ Every topic is marked ✅ and linked to the exact place it is taught. Click a to
 | ✅ | [**Same vs valid vs stride 2**](Day-5/README.md#9-the-experiment-same-vs-valid-vs-stride-2) | 3 MNIST models: 3.23 M vs 2.00 M vs 0.82 M params |
 | ✅ | [**Revision and common mistakes**](Day-5/README.md#10-revision) | formula sheet and the errors to avoid |
 
+<details open>
+<summary><b>Day 6 · Pooling, LeNet-5 and AlexNet: 12 topics</b></summary>
+
+| | Topic | You will learn |
+|:---:|---|---|
+| ✅ | [**The memory problem**](Day-6/README.md#problem-1-memory) | 228×228×3 with 100 filters: 19.5 MiB per image, 19 GiB for 1,000 |
+| ✅ | [**Translation variance**](Day-6/README.md#problem-2-translation-variance) | shift a digit 1 px and measure what changes |
+| ✅ | [**What pooling does**](Day-6/README.md#2-what-pooling-does) | downsample, keep the dominant feature, 0 parameters |
+| ✅ | [**How pooling works**](Day-6/README.md#3-how-pooling-works) | 2×2 window, stride 2, a worked 4×4 example |
+| ✅ | [**Types of pooling**](Day-6/README.md#4-types-of-pooling) | max, average, global max, global average |
+| ✅ | [**Pooling in Keras**](Day-6/README.md#5-pooling-in-keras) | the Day-5 model drops from 3.23 M to 57 K params |
+| ✅ | [**LeNet-5 architecture**](Day-6/README.md#6-lenet-5-1998) | the 1998 paper, its diagram, why "7 layers" and "5" |
+| ✅ | [**LeNet-5 step by step**](Day-6/README.md#step-by-step) | 32 → 28 → 14 → 10 → 5, 61,706 params (60,840 in the paper) |
+| ✅ | [**AlexNet architecture**](Day-6/README.md#7-alexnet-2012) | ReLU, dropout, overlapping pooling, LRN, 2 GPUs |
+| ✅ | [**AlexNet maths**](Day-6/README.md#step-by-step-single-stream-version) | every layer’s size and params, 62.4 M total, 227 not 224 |
+| ✅ | [**Params vs compute vs memory**](Day-6/README.md#where-the-parameters-the-work-and-the-memory-are) | 94 % of params in FC layers, 95 % of work in conv layers |
+| ✅ | [**Tested notebook**](Day-6/pooling_lenet_alexnet.ipynb) | hand maths = Keras, LeNet-5 scores 98.12 % on the test set |
+
 </details>
 
 ## 🗺️ Learning journey
 
 | Day | Topic | Status | Open |
 |:---:|---|:---:|---|
-| **05** | Padding and strides in a CNN | ✅ New | [▶️ Live lab](https://shamiulriyad.github.io/Computer-Vision-Learning/Day-5/padding_stride_lab.html) · [Notes](Day-5/README.md) · [Notebook](Day-5/padding_and_strides_demo.ipynb) · [Quick notes](Day-5/learning.txt) |
+| **06** | Pooling, LeNet-5 and AlexNet | ✅ New | [Notes](Day-6/README.md) · [Notebook](Day-6/pooling_lenet_alexnet.ipynb) · [Checker](Day-6/verify_day6.py) · [Quick notes](Day-6/learning.txt) |
+| **05** | Padding and strides in a CNN | ✅ Done | [▶️ Live lab](https://shamiulriyad.github.io/Computer-Vision-Learning/Day-5/padding_stride_lab.html) · [Notes](Day-5/README.md) · [Notebook](Day-5/padding_and_strides_demo.ipynb) · [Quick notes](Day-5/learning.txt) |
 | **04** | The convolution operation (maths first) | ✅ Done | [▶️ Live lab](https://shamiulriyad.github.io/Computer-Vision-Learning/Day-4/convolution_lab.html) · [Notes](Day-4/README.md) · [Code](Day-4/) |
 | **03** | Convolutional Neural Networks (theory) | ✅ Done | [Notes](Day-3/README.md) · [Notebook](Day-3/filters_demo.ipynb) |
 | **02** | OpenCV fundamentals | ✅ Done | [Notebooks](Day-2/) |
 
 ---
+
+## Day 6: Pooling, LeNet-5 and AlexNet
+
+📗 **[Read the full notes](Day-6/README.md)** · 📓 **[pooling_lenet_alexnet.ipynb](Day-6/pooling_lenet_alexnet.ipynb)** · ✅ **[verify_day6.py](Day-6/verify_day6.py)** · 📝 **[Quick notes](Day-6/learning.txt)**
+
+Why a CNN puts a pooling layer after its convolutions, and how pooling shapes the two classic architectures.
+
+- **Two problems with convolution alone**: memory (one 228×228×3 photo through 100 filters = 19.5 MiB; 1,000 photos = 19 GiB) and translation variance (a 1-pixel shift changes the features)
+- **Pooling**: max, average, global max, global average; 2×2 with stride 2 halves the size, keeps the dominant feature and has 0 parameters
+- **LeNet-5 (1998)**: the paper, its diagram redrawn, every layer's size and parameters (61,706; 60,840 in the paper)
+- **AlexNet (2012)**: every layer's size, parameters and multiply-adds; why 227 and not 224; why the paper says 60 M
+- **Tested**: our NumPy pooling equals Keras; every hand-calculated shape equals the Keras model; LeNet-5 reaches **98.12 %** on 10,000 unseen test digits; `verify_day6.py` re-checks all 63 numbers in the notes
+
+| | LeNet-5 | AlexNet |
+|---|---:|---:|
+| Input | 32×32×1 | 227×227×3 |
+| Parameters | 61,706 | 62,378,344 |
+| Multiply-adds per image | 416,520 | 1,135,256,096 |
+
+![LeNet-5 architecture](Day-6/images/lenet5_architecture.png)
 
 ## Day 5: Padding and strides
 
@@ -207,7 +248,7 @@ The notebook compares RGB and BGR, splits colour channels, and runs a Sobel filt
 git clone https://github.com/shamiulriyad/Computer-Vision-Learning.git
 cd Computer-Vision-Learning
 pip install -r requirements.txt     # opencv-python, matplotlib
-pip install tensorflow              # only for the Day-5 notebook
+pip install tensorflow              # only for the Day-5 and Day-6 notebooks
 ```
 
 Open the notebooks with Jupyter or VS Code (Jupyter extension), **from inside their day folder** (for example `Day-2/`) so the `data/...` image paths resolve. The Convolution Lab needs nothing: open the [live link](https://shamiulriyad.github.io/Computer-Vision-Learning/Day-4/convolution_lab.html), or open `Day-4/convolution_lab.html` locally.
@@ -220,7 +261,8 @@ Computer-Vision-Learning/
 ├── Day-2/              OpenCV notebooks + data/ sample images
 ├── Day-3/              CNN notes, figures, filters notebook
 ├── Day-4/              Convolution Lab (HTML/JS), notes, NumPy verifier
-└── Day-5/              Padding & Stride Lab (single HTML file), notes, Keras notebook
+├── Day-5/              Padding & Stride Lab (single HTML file), notes, Keras notebook
+└── Day-6/              Pooling, LeNet-5, AlexNet: notes, diagrams, tested notebook, number checker
 ```
 
 <details>

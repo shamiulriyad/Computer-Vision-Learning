@@ -251,7 +251,7 @@
 <header class="hero" id="top">
   <div class="wrap">
     <div>
-      <span class="eyebrow"><span class="dot" aria-hidden="true"></span> New: Day 5, the Padding &amp; Stride Lab</span>
+      <span class="eyebrow"><span class="dot" aria-hidden="true"></span> New: Day 6, Pooling, LeNet-5 &amp; AlexNet</span>
       <h1>Learning <span class="gradient-text">Computer Vision</span>, one day at a time.</h1>
       <p class="lead">From reading images with OpenCV to the maths inside a CNN. Each day is hands-on notebooks, clear notes, and interactive pages you can actually play with.</p>
       <div class="cta">
@@ -288,8 +288,8 @@
 
 <div class="stats">
   <div class="wrap">
-    <div class="stat"><b class="gradient-text">4</b><span>learning days</span></div>
-    <div class="stat"><b class="gradient-text">48</b><span>topics to learn</span></div>
+    <div class="stat"><b class="gradient-text">5</b><span>learning days</span></div>
+    <div class="stat"><b class="gradient-text">60</b><span>topics to learn</span></div>
     <div class="stat"><b class="gradient-text">8</b><span>hand-calc exercises</span></div>
     <div class="stat"><b class="gradient-text">22/22</b><span>maths checks passing</span></div>
   </div>
@@ -306,9 +306,24 @@
 
       <div class="timeline">
         <article class="day day--featured reveal">
+          <div class="day__num">06</div>
+          <div class="card">
+            <div class="card__top"><h3>Pooling, LeNet-5 and AlexNet</h3><span class="badge badge--new">New · Tested notebook</span></div>
+            <p>Why convolution alone wastes memory and depends on exact positions, how max, average and global pooling fix it, and how pooling fits into the two classic CNNs. Every LeNet-5 and AlexNet layer is worked out by hand, then checked against Keras; LeNet-5 scores 98.12&nbsp;% on the MNIST test set.</p>
+            <div class="tags"><span class="tag">Max pooling</span><span class="tag">Global average pooling</span><span class="tag">Translation invariance</span><span class="tag">LeNet-5</span><span class="tag">AlexNet</span></div>
+            <div class="links">
+              <a class="btn btn--primary" href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md" target="_blank" rel="noopener">Read the notes</a>
+              <a class="arrow-link" href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/pooling_lenet_alexnet.ipynb" target="_blank" rel="noopener">Keras notebook →</a>
+              <a class="arrow-link" href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/verify_day6.py" target="_blank" rel="noopener">Number checker →</a>
+              <a class="arrow-link" href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/learning.txt" target="_blank" rel="noopener">Quick notes →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="day reveal">
           <div class="day__num">05</div>
           <div class="card">
-            <div class="card__top"><h3>Padding and Strides</h3><span class="badge badge--new">New · Interactive</span></div>
+            <div class="card__top"><h3>Padding and Strides</h3><span class="badge">Done · Interactive</span></div>
             <p>Why convolution shrinks images and loses borders, how zero padding fixes it, and how a stride makes the network faster. Then the same Keras CNN on MNIST three ways: same, valid and stride 2, from 3.23&nbsp;M down to 0.82&nbsp;M parameters.</p>
             <div class="tags"><span class="tag">Zero padding</span><span class="tag">Valid vs same</span><span class="tag">Stride</span><span class="tag">⌊(n + 2p − f) / s⌋ + 1</span><span class="tag">Keras Conv2D</span></div>
             <div class="links">
@@ -365,7 +380,7 @@
     <div class="wrap">
       <div class="head reveal">
         <span class="kicker">What you will learn</span>
-        <h2>48 topics, every one marked and linked</h2>
+        <h2>60 topics, every one marked and linked</h2>
         <p>Click any topic to jump straight to the place it is taught: a notebook, a section of the notes, or a part of the Convolution Lab.</p>
       </div>
       <p class="legend reveal"><span class="tick" aria-hidden="true">✓</span> covered and ready to learn &nbsp;&nbsp; <span class="tick tick--soon" aria-hidden="true">⏳</span> coming soon</p>
@@ -437,6 +452,23 @@
             <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#8-padding-and-strides-in-keras" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>Padding and strides in Keras</b><small>Conv2D(..., padding, strides)</small></span></a></li>
             <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#9-the-experiment-same-vs-valid-vs-stride-2" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>Same vs valid vs stride 2</b><small>3 MNIST models: 3.23 M vs 2.00 M vs 0.82 M params</small></span></a></li>
             <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#10-revision" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>Revision and common mistakes</b><small>formula sheet and the errors to avoid</small></span></a></li>
+          </ul>
+        </div>
+        <div class="card topic-col reveal">
+          <div class="topic-col__head"><span class="topic-col__day">Day 06</span><h3>Pooling, LeNet-5, AlexNet</h3><span class="count">12 topics</span></div>
+          <ul class="tlist">
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#problem-1-memory" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>The memory problem</b><small>228×228×3, 100 filters: 19.5 MiB per image</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#problem-2-translation-variance" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>Translation variance</b><small>shift a digit 1 px and measure what changes</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#2-what-pooling-does" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>What pooling does</b><small>downsample, keep the dominant feature, 0 params</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#3-how-pooling-works" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>How pooling works</b><small>2×2 window, stride 2, a worked 4×4 example</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#4-types-of-pooling" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>Types of pooling</b><small>max, average, global max, global average</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#5-pooling-in-keras" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>Pooling in Keras</b><small>Day-5 model: 3.23 M → 57 K params</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#6-lenet-5-1998" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>LeNet-5 architecture</b><small>the 1998 paper, its diagram, 7 layers explained</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#step-by-step" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>LeNet-5 step by step</b><small>32 → 28 → 14 → 10 → 5, 61,706 params</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#7-alexnet-2012" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>AlexNet architecture</b><small>ReLU, dropout, overlapping pooling, 2 GPUs</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#step-by-step-single-stream-version" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>AlexNet maths</b><small>every layer’s size and params, 227 not 224</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#where-the-parameters-the-work-and-the-memory-are" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>Params vs compute vs memory</b><small>94 % of params in FC, 95 % of work in conv</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/pooling_lenet_alexnet.ipynb" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>Tested notebook</b><small>hand maths = Keras, LeNet-5 98.12 % on test set</small></span></a></li>
           </ul>
         </div>
       </div>
