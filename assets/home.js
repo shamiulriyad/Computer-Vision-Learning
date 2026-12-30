@@ -145,9 +145,15 @@ showProgress();
 
 /* ---------- 3. Topic search ---------- */
 const search = document.getElementById("search"), groups = [...document.querySelectorAll(".group")];
+const wide = matchMedia("(min-width: 961px)").matches;
+groups[0].open = wide;                                         // show what is inside; on a phone keep the list short
+for (const g of groups) g.querySelector("summary").addEventListener("click", () => {
+  if (!search.value.trim()) for (const other of groups) if (other !== g) other.open = false;   // one day at a time
+});
 search.addEventListener("input", () => {
   const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
   let found = 0;
+  document.getElementById("topics").classList.toggle("searching", words.length > 0);
   for (const g of groups) {
     let hits = 0;
     for (const li of g.querySelectorAll("li")) {
@@ -156,7 +162,7 @@ search.addEventListener("input", () => {
       hits += ok;
     }
     g.hidden = !hits;
-    g.open = words.length > 0 && hits > 0;
+    g.open = words.length ? hits > 0 : wide && g === groups[0];
     found += hits;
   }
   document.getElementById("search-status").textContent =

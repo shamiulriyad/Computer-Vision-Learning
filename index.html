@@ -19,8 +19,8 @@
       <a class="brand" href="index.html"><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="#b9d0c2"><rect x="0" y="0" width="8" height="8" rx="2"/><rect x="10" y="0" width="8" height="8" rx="2"/><rect x="20" y="0" width="8" height="8" rx="2"/><rect x="0" y="10" width="8" height="8" rx="2"/><rect x="20" y="10" width="8" height="8" rx="2"/><rect x="0" y="20" width="8" height="8" rx="2"/><rect x="10" y="20" width="8" height="8" rx="2"/><rect x="20" y="20" width="8" height="8" rx="2"/></g><rect x="10" y="10" width="8" height="8" rx="2" fill="#ffb81c"/></svg> CV Learning</a>
       <nav aria-label="Main">
         <a href="#journey">Lessons</a>
-        <a href="#labs">Labs</a>
         <a href="#topics">Topics</a>
+        <a href="#labs">Labs</a>
         <a href="https://github.com/shamiulriyad/Computer-Vision-Learning">GitHub</a>
       </nav>
     </div>
@@ -53,9 +53,117 @@
 </header>
 
 <main>
-  <section class="section" id="journey">
-    <div class="wrap">
-      <h2>One photo, six lessons</h2>
+  <section class="section">
+    <div class="wrap course">
+      <aside class="topics" id="topics" aria-labelledby="topics-title">
+        <h2 id="topics-title">All 70 topics</h2>
+        <input class="search" id="search" type="search" placeholder="Search, e.g. stride" aria-label="Search topics" autocomplete="off">
+        <p id="search-status" aria-live="polite"></p>
+        <details class="group">
+          <summary>Day 2: OpenCV fundamentals <span>10<i> topics</i></span></summary>
+          <ul>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/reading%20image.ipynb"><b>Reading images</b><small>cv2.imread, image shape, showing photos inline</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/reading%20video.ipynb"><b>Reading videos</b><small>cv2.VideoCapture frame by frame, quit with q</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/basic%20function.ipynb"><b>Grayscale conversion</b><small>cv2.cvtColor from BGR to gray</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/basic%20function.ipynb"><b>Gaussian blur</b><small>smoothing noise with cv2.GaussianBlur</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/basic%20function.ipynb"><b>Canny edge detection</b><small>finding edges with cv2.Canny</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/croping%20image.ipynb"><b>Cropping</b><small>cutting regions with NumPy slicing</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/resize%20image.ipynb"><b>Resizing</b><small>changing image size with cv2.resize</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/shapes%20text.ipynb"><b>Drawing shapes and text</b><small>line, rectangle, circle, putText</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/wrap_prespective.ipynb"><b>Warp perspective</b><small>a top-down view from four points</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/joining%20image.ipynb"><b>Joining images</b><small>np.hstack and np.vstack</small></a></li>
+            <li><span><b>Reading the webcam</b><small>live video from your camera. Coming soon</small></span></li>
+          </ul>
+        </details>
+        <details class="group">
+          <summary>Day 3: CNN theory <span>14<i> topics</i></span></summary>
+          <ul>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#1-where-cnn-fits-in-deep-learning"><b>Where CNN fits</b><small>ANN vs CNN vs RNN, and which data each suits</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#2-what-is-a-cnn"><b>What is a CNN</b><small>networks for grid-shaped data like images</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#3-ann-vs-cnn-matrix-multiplication-vs-convolution"><b>ANN vs CNN</b><small>matrix multiplication vs convolution</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#4-history-lenet-5-1998"><b>History: LeNet-5</b><small>Yann LeCun&#x27;s 1998 digit recogniser</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#5-cnn-architecture"><b>CNN architecture</b><small>conv, pooling, flatten, fully connected, softmax</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#6-filters-kernels-and-edge-detection"><b>Filters and edge detection</b><small>kernels, Sobel, hand-made vs learned</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#7-the-maths-behind-each-layer"><b>Maths of each layer</b><small>output size, parameters, ReLU, max pooling</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#8-backpropagation-in-a-cnn"><b>Backpropagation in a CNN</b><small>how gradients update the kernels</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#9-why-not-use-an-ann-for-images"><b>Why not an ANN for images</b><small>cost, overfitting, lost spatial structure</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#10-the-overfitting-problem"><b>Overfitting</b><small>the signs, and how to reduce it</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#11-data-augmentation"><b>Data augmentation</b><small>flips, rotations, zooms, brightness</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#12-famous-cnn-architectures-and-keras-applications"><b>Famous architectures</b><small>AlexNet, VGG, Inception, ResNet, Keras Applications</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#13-transfer-learning"><b>Transfer learning</b><small>freeze an ImageNet model, then fine-tune</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#14-project-image-classification"><b>Image classification project</b><small>from folders of photos to a trained model</small></a></li>
+          </ul>
+        </details>
+        <details class="group">
+          <summary>Day 4: Convolution maths <span>14<i> topics</i></span></summary>
+          <ul>
+            <li><a href="Day-4/convolution_lab.html#setup"><b>Input and kernel matrices</b><small>images as numbers, filters as weights</small></a></li>
+            <li><a href="Day-4/convolution_lab.html#setup"><b>The convolution equation</b><small>O[i][j] = ΣΣ I[i·S+m][j·S+n] · K[m][n]</small></a></li>
+            <li><a href="Day-4/convolution_lab.html#worked"><b>Step-by-step calculation</b><small>all 9 positions, nothing skipped</small></a></li>
+            <li><a href="Day-4/convolution_lab.html#animate"><b>Sliding-window animation</b><small>Next, Previous, Play, Pause, Reset</small></a></li>
+            <li><a href="Day-4/convolution_lab.html#concept-a"><b>Cross-correlation vs convolution</b><small>why CNNs don&#x27;t flip the kernel</small></a></li>
+            <li><a href="Day-4/convolution_lab.html#concept-b"><b>Element-wise multiplication</b><small>⊙ vs matrix multiplication</small></a></li>
+            <li><a href="Day-4/convolution_lab.html#concept-c"><b>Summation and bias</b><small>nine products into one number, as a dot product</small></a></li>
+            <li><a href="Day-4/convolution_lab.html#concept-d"><b>Stride</b><small>S = 1 vs S = 2, and uneven strides</small></a></li>
+            <li><a href="Day-4/convolution_lab.html#concept-e"><b>Padding</b><small>valid, same and full padding</small></a></li>
+            <li><a href="Day-4/convolution_lab.html#concept-f"><b>Output size formula</b><small>⌊(N − F + 2P) / S⌋ + 1, with a calculator</small></a></li>
+            <li><a href="Day-4/convolution_lab.html#concept-g"><b>Multiple filters</b><small>K filters give K feature maps</small></a></li>
+            <li><a href="Day-4/convolution_lab.html#concept-g"><b>Multi-channel input</b><small>RGB filters and parameter counting</small></a></li>
+            <li><a href="Day-4/convolution_lab.html#practice"><b>Hand-calculation practice</b><small>8 exercises with hidden solutions</small></a></li>
+            <li><a href="Day-4/convolution_lab.html#notes"><b>Revision and self-test</b><small>formulas, common mistakes, 5 questions</small></a></li>
+          </ul>
+        </details>
+        <details class="group">
+          <summary>Day 5: Padding and strides <span>10<i> topics</i></span></summary>
+          <ul>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#1-why-padding"><b>Why padding</b><small>the image shrinks and border pixels get lost</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#2-how-padding-works"><b>How padding works</b><small>zero padding, padded size n + 2p</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#3-valid-vs-same-padding"><b>Valid vs same padding</b><small>Keras padding=&#x27;valid&#x27; and &#x27;same&#x27;</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#4-how-much-padding"><b>How much padding</b><small>p = (f − 1) / 2, why it is 1 for a 3×3 filter</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#5-what-is-stride"><b>What is stride</b><small>s = 1 vs s = 2, how far the filter jumps</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#6-why-use-a-stride"><b>Why use a stride</b><small>faster, fewer parameters, higher-level features</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#7-the-output-size-formula"><b>Output size formula</b><small>⌊(n + 2p − f) / s⌋ + 1 with a worked example</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#8-padding-and-strides-in-keras"><b>Padding and strides in Keras</b><small>Conv2D(..., padding, strides)</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#9-the-experiment-same-vs-valid-vs-stride-2"><b>Same vs valid vs stride 2</b><small>3 MNIST models: 3.23 M vs 2.00 M vs 0.82 M params</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#10-revision"><b>Revision and common mistakes</b><small>formula sheet and the errors to avoid</small></a></li>
+          </ul>
+        </details>
+        <details class="group">
+          <summary>Day 6: Pooling, LeNet-5, AlexNet <span>12<i> topics</i></span></summary>
+          <ul>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#problem-1-memory"><b>The memory problem</b><small>228×228×3, 100 filters: 19.5 MiB per image</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#problem-2-translation-variance"><b>Translation variance</b><small>shift a digit 1 px and measure what changes</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#2-what-pooling-does"><b>What pooling does</b><small>downsample, keep the dominant feature, 0 params</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#3-how-pooling-works"><b>How pooling works</b><small>2×2 window, stride 2, a worked 4×4 example</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#4-types-of-pooling"><b>Types of pooling</b><small>max, average, global max, global average</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#5-pooling-in-keras"><b>Pooling in Keras</b><small>Day-5 model: 3.23 M → 57 K params</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#6-lenet-5-1998"><b>LeNet-5 architecture</b><small>the 1998 paper, its diagram, 7 layers explained</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#step-by-step"><b>LeNet-5 step by step</b><small>32 → 28 → 14 → 10 → 5, 61,706 params</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#7-alexnet-2012"><b>AlexNet architecture</b><small>ReLU, dropout, overlapping pooling, 2 GPUs</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#step-by-step-single-stream-version"><b>AlexNet maths</b><small>every layer’s size and params, 227 not 224</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#where-the-parameters-the-work-and-the-memory-are"><b>Params vs compute vs memory</b><small>94 % of params in FC, 95 % of work in conv</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/pooling_lenet_alexnet.ipynb"><b>Tested notebook</b><small>hand maths = Keras, LeNet-5 98.12 % on test set</small></a></li>
+          </ul>
+        </details>
+        <details class="group">
+          <summary>Day 7: What each CNN layer sees <span>10<i> topics</i></span></summary>
+          <ul>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#1-the-short-answer"><b>What each part of VGG16 extracts</b><small>colours → lines → textures → shapes → object parts</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#2-two-ways-to-look-inside"><b>Two ways to look inside</b><small>feature maps show where, favourite patterns show what</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#3-vgg16-all-16-layers"><b>VGG16, all 16 layers</b><small>size, parameters, receptive field and job of every layer</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#testing-early--local-deep--whole-object"><b>What each layer notices</b><small>shuffle a photo: first layer changes 4 %, last 73 %</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#resnet50-2015-add-the-input-back"><b>ResNet50</b><small>F(x) + x: learn only the change</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#inceptionv3-2015-several-filter-sizes-at-once"><b>InceptionV3</b><small>four paths side by side, then stacked</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#mobilenetv2-2018-split-the-convolution"><b>MobileNetV2</b><small>depthwise + 1×1: 8.5× fewer weights</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#efficientnetb0-2019-channel-attention-and-balanced-scaling"><b>EfficientNetB0</b><small>turns useful channels up and others off</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#5-same-photo-five-networks"><b>Grad-CAM</b><small>where five networks look in the same photo</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/cnn_layers_visualized.ipynb"><b>Tested notebook</b><small>every claim checked against the real networks</small></a></li>
+          </ul>
+        </details>
+      </aside>
+
+      <div class="course__main">
+      <h2 id="journey">One photo, six lessons</h2>
       <p>The pictures show what each lesson does, using the same photo every time. Start at the top if you are new.</p>
       <div class="progress"><span class="progress__cells" id="progress-cells" aria-hidden="true"></span><span id="progress-text" aria-live="polite"></span></div>
       <ol class="lessons">
@@ -139,6 +247,7 @@
           </div>
         </li>
       </ol>
+      </div>
     </div>
   </section>
 
@@ -160,116 +269,6 @@
           <b>CNN Vision Lab</b>Click through every layer of five trained networks.
         </a>
       </div>
-    </div>
-  </section>
-
-  <section class="section" id="topics">
-    <div class="wrap">
-      <h2>Find a topic</h2>
-      <p>All 70 topics, each linked to the place where it is explained.</p>
-      <input class="search" id="search" type="search" placeholder="Search, for example: stride" aria-label="Search topics" autocomplete="off">
-      <p id="search-status" aria-live="polite"></p>
-      <details class="group">
-        <summary>Day 2: OpenCV fundamentals <span>10 topics</span></summary>
-        <ul>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/reading%20image.ipynb"><b>Reading images</b><small>cv2.imread, image shape, showing photos inline</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/reading%20video.ipynb"><b>Reading videos</b><small>cv2.VideoCapture frame by frame, quit with q</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/basic%20function.ipynb"><b>Grayscale conversion</b><small>cv2.cvtColor from BGR to gray</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/basic%20function.ipynb"><b>Gaussian blur</b><small>smoothing noise with cv2.GaussianBlur</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/basic%20function.ipynb"><b>Canny edge detection</b><small>finding edges with cv2.Canny</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/croping%20image.ipynb"><b>Cropping</b><small>cutting regions with NumPy slicing</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/resize%20image.ipynb"><b>Resizing</b><small>changing image size with cv2.resize</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/shapes%20text.ipynb"><b>Drawing shapes and text</b><small>line, rectangle, circle, putText</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/wrap_prespective.ipynb"><b>Warp perspective</b><small>a top-down view from four points</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-2/joining%20image.ipynb"><b>Joining images</b><small>np.hstack and np.vstack</small></a></li>
-          <li><span><b>Reading the webcam</b><small>live video from your camera. Coming soon</small></span></li>
-        </ul>
-      </details>
-      <details class="group">
-        <summary>Day 3: CNN theory <span>14 topics</span></summary>
-        <ul>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#1-where-cnn-fits-in-deep-learning"><b>Where CNN fits</b><small>ANN vs CNN vs RNN, and which data each suits</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#2-what-is-a-cnn"><b>What is a CNN</b><small>networks for grid-shaped data like images</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#3-ann-vs-cnn-matrix-multiplication-vs-convolution"><b>ANN vs CNN</b><small>matrix multiplication vs convolution</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#4-history-lenet-5-1998"><b>History: LeNet-5</b><small>Yann LeCun&#x27;s 1998 digit recogniser</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#5-cnn-architecture"><b>CNN architecture</b><small>conv, pooling, flatten, fully connected, softmax</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#6-filters-kernels-and-edge-detection"><b>Filters and edge detection</b><small>kernels, Sobel, hand-made vs learned</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#7-the-maths-behind-each-layer"><b>Maths of each layer</b><small>output size, parameters, ReLU, max pooling</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#8-backpropagation-in-a-cnn"><b>Backpropagation in a CNN</b><small>how gradients update the kernels</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#9-why-not-use-an-ann-for-images"><b>Why not an ANN for images</b><small>cost, overfitting, lost spatial structure</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#10-the-overfitting-problem"><b>Overfitting</b><small>the signs, and how to reduce it</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#11-data-augmentation"><b>Data augmentation</b><small>flips, rotations, zooms, brightness</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#12-famous-cnn-architectures-and-keras-applications"><b>Famous architectures</b><small>AlexNet, VGG, Inception, ResNet, Keras Applications</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#13-transfer-learning"><b>Transfer learning</b><small>freeze an ImageNet model, then fine-tune</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-3/README.md#14-project-image-classification"><b>Image classification project</b><small>from folders of photos to a trained model</small></a></li>
-        </ul>
-      </details>
-      <details class="group">
-        <summary>Day 4: Convolution maths <span>14 topics</span></summary>
-        <ul>
-          <li><a href="Day-4/convolution_lab.html#setup"><b>Input and kernel matrices</b><small>images as numbers, filters as weights</small></a></li>
-          <li><a href="Day-4/convolution_lab.html#setup"><b>The convolution equation</b><small>O[i][j] = ΣΣ I[i·S+m][j·S+n] · K[m][n]</small></a></li>
-          <li><a href="Day-4/convolution_lab.html#worked"><b>Step-by-step calculation</b><small>all 9 positions, nothing skipped</small></a></li>
-          <li><a href="Day-4/convolution_lab.html#animate"><b>Sliding-window animation</b><small>Next, Previous, Play, Pause, Reset</small></a></li>
-          <li><a href="Day-4/convolution_lab.html#concept-a"><b>Cross-correlation vs convolution</b><small>why CNNs don&#x27;t flip the kernel</small></a></li>
-          <li><a href="Day-4/convolution_lab.html#concept-b"><b>Element-wise multiplication</b><small>⊙ vs matrix multiplication</small></a></li>
-          <li><a href="Day-4/convolution_lab.html#concept-c"><b>Summation and bias</b><small>nine products into one number, as a dot product</small></a></li>
-          <li><a href="Day-4/convolution_lab.html#concept-d"><b>Stride</b><small>S = 1 vs S = 2, and uneven strides</small></a></li>
-          <li><a href="Day-4/convolution_lab.html#concept-e"><b>Padding</b><small>valid, same and full padding</small></a></li>
-          <li><a href="Day-4/convolution_lab.html#concept-f"><b>Output size formula</b><small>⌊(N − F + 2P) / S⌋ + 1, with a calculator</small></a></li>
-          <li><a href="Day-4/convolution_lab.html#concept-g"><b>Multiple filters</b><small>K filters give K feature maps</small></a></li>
-          <li><a href="Day-4/convolution_lab.html#concept-g"><b>Multi-channel input</b><small>RGB filters and parameter counting</small></a></li>
-          <li><a href="Day-4/convolution_lab.html#practice"><b>Hand-calculation practice</b><small>8 exercises with hidden solutions</small></a></li>
-          <li><a href="Day-4/convolution_lab.html#notes"><b>Revision and self-test</b><small>formulas, common mistakes, 5 questions</small></a></li>
-        </ul>
-      </details>
-      <details class="group">
-        <summary>Day 5: Padding and strides <span>10 topics</span></summary>
-        <ul>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#1-why-padding"><b>Why padding</b><small>the image shrinks and border pixels get lost</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#2-how-padding-works"><b>How padding works</b><small>zero padding, padded size n + 2p</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#3-valid-vs-same-padding"><b>Valid vs same padding</b><small>Keras padding=&#x27;valid&#x27; and &#x27;same&#x27;</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#4-how-much-padding"><b>How much padding</b><small>p = (f − 1) / 2, why it is 1 for a 3×3 filter</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#5-what-is-stride"><b>What is stride</b><small>s = 1 vs s = 2, how far the filter jumps</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#6-why-use-a-stride"><b>Why use a stride</b><small>faster, fewer parameters, higher-level features</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#7-the-output-size-formula"><b>Output size formula</b><small>⌊(n + 2p − f) / s⌋ + 1 with a worked example</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#8-padding-and-strides-in-keras"><b>Padding and strides in Keras</b><small>Conv2D(..., padding, strides)</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#9-the-experiment-same-vs-valid-vs-stride-2"><b>Same vs valid vs stride 2</b><small>3 MNIST models: 3.23 M vs 2.00 M vs 0.82 M params</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-5/README.md#10-revision"><b>Revision and common mistakes</b><small>formula sheet and the errors to avoid</small></a></li>
-        </ul>
-      </details>
-      <details class="group">
-        <summary>Day 6: Pooling, LeNet-5, AlexNet <span>12 topics</span></summary>
-        <ul>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#problem-1-memory"><b>The memory problem</b><small>228×228×3, 100 filters: 19.5 MiB per image</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#problem-2-translation-variance"><b>Translation variance</b><small>shift a digit 1 px and measure what changes</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#2-what-pooling-does"><b>What pooling does</b><small>downsample, keep the dominant feature, 0 params</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#3-how-pooling-works"><b>How pooling works</b><small>2×2 window, stride 2, a worked 4×4 example</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#4-types-of-pooling"><b>Types of pooling</b><small>max, average, global max, global average</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#5-pooling-in-keras"><b>Pooling in Keras</b><small>Day-5 model: 3.23 M → 57 K params</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#6-lenet-5-1998"><b>LeNet-5 architecture</b><small>the 1998 paper, its diagram, 7 layers explained</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#step-by-step"><b>LeNet-5 step by step</b><small>32 → 28 → 14 → 10 → 5, 61,706 params</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#7-alexnet-2012"><b>AlexNet architecture</b><small>ReLU, dropout, overlapping pooling, 2 GPUs</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#step-by-step-single-stream-version"><b>AlexNet maths</b><small>every layer’s size and params, 227 not 224</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#where-the-parameters-the-work-and-the-memory-are"><b>Params vs compute vs memory</b><small>94 % of params in FC, 95 % of work in conv</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/pooling_lenet_alexnet.ipynb"><b>Tested notebook</b><small>hand maths = Keras, LeNet-5 98.12 % on test set</small></a></li>
-        </ul>
-      </details>
-      <details class="group">
-        <summary>Day 7: What each CNN layer sees <span>10 topics</span></summary>
-        <ul>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#1-the-short-answer"><b>What each part of VGG16 extracts</b><small>colours → lines → textures → shapes → object parts</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#2-two-ways-to-look-inside"><b>Two ways to look inside</b><small>feature maps show where, favourite patterns show what</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#3-vgg16-all-16-layers"><b>VGG16, all 16 layers</b><small>size, parameters, receptive field and job of every layer</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#testing-early--local-deep--whole-object"><b>What each layer notices</b><small>shuffle a photo: first layer changes 4 %, last 73 %</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#resnet50-2015-add-the-input-back"><b>ResNet50</b><small>F(x) + x: learn only the change</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#inceptionv3-2015-several-filter-sizes-at-once"><b>InceptionV3</b><small>four paths side by side, then stacked</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#mobilenetv2-2018-split-the-convolution"><b>MobileNetV2</b><small>depthwise + 1×1: 8.5× fewer weights</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#efficientnetb0-2019-channel-attention-and-balanced-scaling"><b>EfficientNetB0</b><small>turns useful channels up and others off</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#5-same-photo-five-networks"><b>Grad-CAM</b><small>where five networks look in the same photo</small></a></li>
-          <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/cnn_layers_visualized.ipynb"><b>Tested notebook</b><small>every claim checked against the real networks</small></a></li>
-        </ul>
-      </details>
     </div>
   </section>
 </main>
