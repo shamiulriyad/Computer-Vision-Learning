@@ -1,0 +1,95 @@
+Day-7: What does each CNN layer see?
+====================================
+Quick revision notes. Full notes: README.md   Notebook: cnn_layers_visualized.ipynb
+Click through the layers: cnn_vision_lab.html   Number checker: verify_day7.py
+
+
+1. The short answer (VGG16)
+---------------------------
+  Block 1   colours, brightness, simple edges       sees   3 -   5 px
+  Block 2   lines, dots, outlines                   sees  10 -  14 px
+  Block 3   textures (honeycomb, grids, weaves)     sees  24 -  40 px
+  Block 4   shapes (rings, scales, spirals)         sees  60 -  92 px
+  Block 5   object parts                            sees 132 - 196 px
+  fc1, fc2  which parts appear together             whole photo
+  output    1,000 class probabilities               whole photo
+
+  Each layer can only combine what the layer before it found.
+
+
+2. Two ways to look inside
+--------------------------
+  Feature map        send a photo in, look at the output    -> WHERE a filter fires
+  Favourite pattern  change the PIXELS until it fires most  -> WHAT it looks for
+  Grad-CAM           which area pushed the answer up        -> WHY this class
+
+
+3. VGG16: 13 conv + 3 dense = 16 layers with weights
+----------------------------------------------------
+  Rule: conv 3x3, stride 1, padding 1 (same size); pool 2x2, stride 2 (half size)
+
+   #  layer          output          params        extracts
+   1  block1_conv1   224x224x64           1,792   colours, simple edges
+   2  block1_conv2   224x224x64          36,928   cleaner colours and edges
+      pool           112x112x64               0
+   3  block2_conv1   112x112x128         73,856   fine lines, dots
+   4  block2_conv2   112x112x128        147,584   longer lines, colour borders
+      pool           56x56x128                0
+   5  block3_conv1   56x56x256          295,168   honeycomb, grids, stripes
+   6  block3_conv2   56x56x256          590,080   weaves, coloured dots
+   7  block3_conv3   56x56x256          590,080   complex textures
+      pool           28x28x256                0
+   8  block4_conv1   28x28x512        1,180,160   rings, stars, hooks
+   9  block4_conv2   28x28x512        2,359,808   scales, spirals
+  10  block4_conv3   28x28x512        2,359,808   large wavy shapes
+      pool           14x14x512                0
+  11  block5_conv1   14x14x512        2,359,808   object parts
+  12  block5_conv2   14x14x512        2,359,808   parts + surroundings
+  13  block5_conv3   14x14x512        2,359,808   most selective (95 % zeros)
+      pool           7x7x512                  0
+  14  fc1            4096           102,764,544   combinations of parts
+  15  fc2            4096            16,781,312   combinations of combinations
+  16  predictions    1000             4,097,000   softmax
+                     total          138,357,544
+
+  conv params  = (3*3*C_in + 1) * filters
+  dense params = n_in * n_out + n_out
+  fc1 alone = 74 % of the parameters; conv layers = 99 % of the work
+
+  Why 3x3?  three 3x3 see 7x7 px with 27*C^2 weights, not 49*C^2 (45 % fewer)
+
+
+4. Test: what does a layer notice?
+----------------------------------
+                              first conv    last conv
+  photo cut and shuffled          4 %          73 %
+  photo mirrored                  2 %          20 %
+  colour removed                 37 %          48 %   (no clear trend)
+
+  Early layers do not care WHERE things are. Deep layers need the whole object.
+
+
+5. The other four networks
+--------------------------
+  ResNet50        output = ReLU(F(x) + x)          learn only the CHANGE
+  InceptionV3     1x1, 5x5, 3x3+3x3, pool together 64+64+96+32 = 256 channels
+  MobileNetV2     depthwise 3x3, then 1x1          186,624 -> 22,032 weights (8.5x)
+  EfficientNetB0  weight 0..1 for every channel    + scale depth, width, size together
+
+                   params         ImageNet top-1
+  VGG16            138,357,544    71.3 %
+  ResNet50          25,636,712    74.9 %
+  InceptionV3       23,851,784    77.9 %
+  MobileNetV2        3,538,984    71.3 %
+  EfficientNetB0     5,330,571    77.1 %
+
+  ResNet ADDS (same channels).  Inception STACKS (more channels).
+  All four newer ones: global average pooling instead of a huge fc1.
+
+
+6. Common mistakes
+------------------
+  - Counting pooling layers in "VGG16"
+  - Expecting deep feature maps to look like the photo
+  - Forgetting preprocess_input (each network has its own)
+  - TensorFlow 2.22 needs numpy < 2.5

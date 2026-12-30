@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CNN Vision Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%233157d5%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273%27/%3E%3C/svg%3E">
+  <meta name="description" content="Day-7: click through every layer of VGG16, ResNet50, InceptionV3, MobileNetV2 and EfficientNetB0 and see what it extracts from a real photo.">
+<style>
+/* Day-7 CNN Vision Lab. Same tokens as the Day-5 lab.
+   Numbers and pictures come from make_figures.py (lab_data/*.js, images/lab/*.jpg). */
+:root {
+  --bg: #f6f7fb; --surface: #ffffff; --surface-2: #f0f2f8; --text: #1c2233; --muted: #5d6680;
+  --border: #d9deea; --accent: #3157d5; --accent-ink: #ffffff; --window: #e59400; --code-bg: #eef1f8;
+  --radius: 12px;
+  --mono: ui-monospace, "Cascadia Mono", "Consolas", "SFMono-Regular", Menlo, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11141c; --surface: #181c27; --surface-2: #1f2433; --text: #e6e9f2; --muted: #9aa3bb;
+    --border: #2d3446; --accent: #7f9cff; --accent-ink: #0d1020; --window: #ffb534; --code-bg: #1f2433;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); }
+a { color: var(--accent); }
+h1, h2, h3, h4 { line-height: 1.25; }
+h2 { margin: 0 0 0.4rem; font-size: 1.5rem; }
+h3 { margin: 0 0 0.3rem; font-size: 1.25rem; }
+h4 { margin: 1.2rem 0 0.2rem; font-size: 1rem; }
+code { font-family: var(--mono); font-size: 0.92em; background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+.muted { color: var(--muted); }
+.small { font-size: 0.9rem; }
+header, main { max-width: 1120px; margin: 0 auto; padding: 1.8rem 16px 0; }
+header h1 { margin: 0.3rem 0; font-size: clamp(1.6rem, 4vw, 2.3rem); }
+header p { max-width: 760px; margin: 0.3rem 0; }
+main { padding-bottom: 4rem; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: clamp(1rem, 3vw, 1.8rem); margin-bottom: 1.5rem; }
+button { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.9rem; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.models { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0; }
+button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.strip { display: flex; gap: 4px; overflow-x: auto; padding: 4px 4px 10px; margin: 0.8rem 0 0.2rem; }
+.strip button { flex: 0 0 auto; font: 0.78rem/1.3 var(--mono); padding: 0.35rem 0.5rem; }
+.strip button.pool { border-style: dashed; }
+.strip button.dense { border-width: 2px; }
+.nav { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin: 0.6rem 0 1rem; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin: 0.9rem 0; }
+.facts div { background: var(--surface-2); border-radius: 8px; padding: 0.55rem 0.8rem; }
+.facts dt { font-size: 0.8rem; color: var(--muted); }
+.facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pics { overflow-x: auto; }
+.pics img { display: block; width: 100%; min-width: 560px; height: auto; border-radius: 6px; }
+.pics .channels { display: grid; grid-template-columns: repeat(6, 1fr); min-width: 560px; font: 0.75rem var(--mono); color: var(--muted); text-align: center; margin-top: 0.2rem; }
+.lookfor { border-left: 4px solid var(--window); background: var(--surface-2); padding: 0.6rem 1rem; border-radius: 0 8px 8px 0; }
+.compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.compare figure { margin: 0; }
+.compare img { width: 100%; height: auto; border-radius: 8px; display: block; }
+.compare figcaption { font-size: 0.88rem; margin-top: 0.35rem; }
+ol.top5 { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+details { border-top: 1px solid var(--border); padding: 0.7rem 0; }
+summary { cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <a class="small" href="../index.html">← All days</a>
+  <h1>CNN Vision Lab</h1>
+  <p>Pick a network, then walk through it layer by layer. Every picture is the real output of the pretrained Keras model for one photo.</p>
+  <p class="muted small">Yellow = where a filter responds most, dark = where it responds least. Each small map has its own scale, so compare places inside one map, not brightness between maps. Use the ← → keys to move between layers.</p>
+</header>
+
+<main>
+  <section class="card" aria-label="Layer explorer">
+    <div class="models" id="models" role="group" aria-label="Network"></div>
+    <p id="idea"></p>
+    <div class="strip" id="strip" role="group" aria-label="Layers, input side first"></div>
+    <p class="muted small">Solid = convolution or block, dashed = pooling, thick = one number per neuron.</p>
+    <div class="nav">
+      <button id="prev">← Previous</button><span class="muted small" id="pos"></span><button id="next">Next →</button>
+    </div>
+    <div id="detail" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="inside"></section>
+
+  <section class="card">
+    <h2>Same photo, five networks</h2>
+    <p>The bright area is where the network looked for its first answer (Grad-CAM on the last convolution).</p>
+    <div class="compare" id="compare"></div>
+  </section>
+
+  <section class="card">
+    <h2>Check yourself</h2>
+    <div id="quiz"></div>
+  </section>
+  <p class="small muted"><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md">Full notes</a> · Weights: Keras Applications, trained on ImageNet · Pictures made by <code>make_figures.py</code></p>
+</main>
+
+<script src="lab_data/vgg16.js"></script>
+<script src="lab_data/vgg16_tests.js"></script>
+<script src="lab_data/resnet50.js"></script>
+<script src="lab_data/inceptionv3.js"></script>
+<script src="lab_data/mobilenetv2.js"></script>
+<script src="lab_data/efficientnetb0.js"></script>
+<script src="lab_data/notes.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-US");
+const ORDER = ["vgg16", "resnet50", "inceptionv3", "mobilenetv2", "efficientnetb0"];
+let model = "vgg16", at = 0;
+
+const shapeText = s => s.map(fmt).join("×");
+const kind = l => l.shape.length < 3 ? "dense" : /pool/.test(l.name) ? "pool" : "conv";
+const shortName = l => model === "vgg16" ? l.name.replace("block", "").replace("_conv", "-").replace("_", " ")
+                                         : l.label.replace("Inception module", "mixed").replace("global average pool", "GAP");
+const channelRow = ch => `<div class="channels">${ch.map(c => `<span>#${c}</span>`).join("")}</div>`;
+const picture = (src, alt, ch) => `<div class="pics"><img src="${src}" alt="${alt}">${ch ? channelRow(ch) : ""}</div>`;
+const top5 = list => `<ol class="top5">${list.map(([n, p]) => `<li>${n} ${(p * 100).toFixed(1)} %</li>`).join("")}</ol>`;
+
+function showLayer() {
+  const data = LAB[model], l = data.layers[at], note = NOTES[model].layer(l, at);
+  [...$("strip").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", i === at);
+    if (i === at) $("strip").scrollTo({ left: b.offsetLeft - $("strip").clientWidth / 2, behavior: "smooth" });
+  });
+  $("pos").textContent = `${at + 1} of ${data.layers.length}`;
+  $("prev").disabled = at === 0;
+  $("next").disabled = at === data.layers.length - 1;
+
+  const facts = [["Output", shapeText(l.shape)], ["Parameters", fmt(l.params)]];
+  if (note.rf) facts.push(["Sees (receptive field)", note.rf]);
+  const t = LAB.vgg16_tests, i = model === "vgg16" ? t.layers.indexOf(l.name) : -1;
+  if (i >= 0) facts.push(["Change if colour is removed", `${Math.round(t.gray[i] * 100)} %`],
+                         ["Change if layout is shuffled", `${Math.round(t.shuffle[i] * 100)} %`]);
+
+  let html = `<h3>${model === "vgg16" ? l.name : `${l.label} <span class="muted small">${l.name}</span>`}</h3>
+    <p>${note.text}</p>
+    <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+  if (note.look) html += `<p class="lookfor"><b>Look for:</b> ${note.look}</p>`;
+  if (model === "vgg16" && kind(l) === "conv")
+    html += `<h4>The pattern each filter likes best</h4>` +
+            picture(`images/lab/vgg16_${l.name}_pattern.jpg`, `Six patterns that make filters of ${l.name} fire most`);
+  if (l.maps)
+    html += `<h4>${l.channels ? (kind(l) === "conv" && model === "vgg16" ? "Where the same six filters fire in the photo" : "The six strongest feature maps for the photo")
+                              : "Every neuron as one square"}</h4>` +
+            picture(l.maps, `Output of ${l.name} for the car photo`, l.channels);
+  if (!l.maps) html += `<h4>Top 5 answers</h4>${top5(data.top5)}`;
+  $("detail").innerHTML = html;
+}
+
+function showModel(name) {
+  model = name; at = 0;
+  const data = LAB[name], n = NOTES[name];
+  [...$("models").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.key === name));
+  $("idea").innerHTML = `<b>${n.title}</b> · ${fmt(data.total)} parameters · input ${data.input}×${data.input}×3. ${n.idea}`;
+  $("strip").innerHTML = data.layers.map((l, i) => `<button class="${kind(l)}" data-i="${i}">${shortName(l)}</button>`).join("");
+  $("inside").innerHTML = `<h2>${n.inside.title}</h2><p>${n.inside.text(data)}</p>` +
+    (name === "vgg16" ? `<div class="pics"><img src="${data.filters}" alt="The 64 first-layer filters of VGG16 as tiny colour pictures"></div>`
+                      : data.inside.rows.map(r => `<h4>${r.step} <span class="muted small">${shapeText(r.shape)}</span></h4>` +
+                          picture(r.maps, `${r.step}: feature maps`, r.channels)).join(""));
+  showLayer();
+}
+
+function go(step) {
+  const n = at + step;
+  if (n >= 0 && n < LAB[model].layers.length) { at = n; showLayer(); }
+}
+
+$("models").innerHTML = ORDER.map(k => `<button data-key="${k}">${NOTES[k].title}</button>`).join("");
+$("models").onclick = e => e.target.dataset.key && showModel(e.target.dataset.key);
+$("strip").onclick = e => { if (e.target.dataset.i) { at = +e.target.dataset.i; showLayer(); } };
+$("prev").onclick = () => go(-1);
+$("next").onclick = () => go(1);
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+  if (e.key === "ArrowLeft") go(-1);
+  if (e.key === "ArrowRight") go(1);
+});
+$("compare").innerHTML = `<figure><img src="images/lab/photo.jpg" alt="Orange sports car, the input photo"><figcaption><b>Input photo</b></figcaption></figure>` +
+  ORDER.map(k => `<figure><img src="${LAB[k].cam}" alt="Grad-CAM of ${NOTES[k].title}"><figcaption><b>${NOTES[k].title}</b>${top5(LAB[k].top5.slice(0, 3))}</figcaption></figure>`).join("");
+$("quiz").innerHTML = QUIZ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("");
+showModel("vgg16");
+</script>
+</body>
+</html>

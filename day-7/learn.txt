@@ -1,0 +1,17 @@
+Techniques & Deconstructing CNN Vision
+
+keras vgg 16 architecture
+
+eikhane mainly sikhano hoyese ki kon architecture kon layer e kivabe feature extract kore seita. 
+
+so eirokm kisu architecture er name bolbi jeno visulaization korte pari and sikhte pari. obossoi best gula .
+
+mainly dor je vgg 16 er jemon 16 ta layer ase oitar 16 ta layer e kivabe kaj korse
+
+kon layer ki ki feature extract korse seitao jana jabe.
+
+
+eirokm ar aki jeno resnet onno vabe kaj krtese eitokm ar ki . eigula sikho ar ki. so eigula add korbi..
+
+
+

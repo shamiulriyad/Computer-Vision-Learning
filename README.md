@@ -7,7 +7,7 @@
 <a href="https://shamiulriyad.github.io/Computer-Vision-Learning/"><img src="https://img.shields.io/badge/Live_Website-Visit-4357e6?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live website"></a>
 <a href="https://shamiulriyad.github.io/Computer-Vision-Learning/Day-4/convolution_lab.html"><img src="https://img.shields.io/badge/Convolution_Lab-Try_it_live-ffb534?style=for-the-badge&logo=html5&logoColor=black" alt="Convolution Lab: try it live"></a>
 <a href="https://shamiulriyad.github.io/Computer-Vision-Learning/Day-5/padding_stride_lab.html"><img src="https://img.shields.io/badge/Padding_%26_Stride_Lab-Try_it_live-e59400?style=for-the-badge&logo=html5&logoColor=white" alt="Padding and Stride Lab: try it live"></a>
-<a href="Day-6/README.md"><img src="https://img.shields.io/badge/New-Day_6_Pooling%2C_LeNet--5_%26_AlexNet-0891b2?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Day-6 notes: pooling, LeNet-5 and AlexNet"></a>
+<a href="https://shamiulriyad.github.io/Computer-Vision-Learning/day-7/cnn_vision_lab.html"><img src="https://img.shields.io/badge/New-CNN_Vision_Lab-0891b2?style=for-the-badge&logo=html5&logoColor=white" alt="New: CNN Vision Lab, see what every layer extracts"></a>
 
 <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11">
 <img src="https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white" alt="OpenCV">
@@ -27,7 +27,10 @@
 | 🌐 | **[Website](https://shamiulriyad.github.io/Computer-Vision-Learning/)** | Homepage with every day of the journey |
 | ▶️ | **[Convolution Lab (live)](https://shamiulriyad.github.io/Computer-Vision-Learning/Day-4/convolution_lab.html)** | Interactive page: watch a filter slide, then practise by hand |
 | 🧪 | **[Padding & Stride Lab (live)](https://shamiulriyad.github.io/Computer-Vision-Learning/Day-5/padding_stride_lab.html)** | Animated padding and stride, calculator, network planner, practice |
-| 🆕 | **[Day-6 notes](Day-6/README.md)** | Pooling, LeNet-5 and AlexNet: every layer worked out by hand |
+| 🆕 | **[CNN Vision Lab (live)](https://shamiulriyad.github.io/Computer-Vision-Learning/day-7/cnn_vision_lab.html)** | Click through every layer of VGG16, ResNet50, InceptionV3, MobileNetV2 and EfficientNetB0 |
+| 📕 | **[Day-7 notes](day-7/README.md)** | What each CNN layer extracts, and the idea behind five famous networks |
+| 📓 | **[Day-7 notebook](day-7/cnn_layers_visualized.ipynb)** | Feature maps, favourite patterns and Grad-CAM, with your own photo if you like |
+| 📒 | **[Day-6 notes](Day-6/README.md)** | Pooling, LeNet-5 and AlexNet: every layer worked out by hand |
 | 📓 | **[Day-6 notebook](Day-6/pooling_lenet_alexnet.ipynb)** | Pooling tested against Keras, LeNet-5 trained and tested (98.12 %), AlexNet step by step |
 | 📙 | **[Day-5 notes](Day-5/README.md)** | Padding and strides: theory, formulas, Keras experiment |
 | 📓 | **[Day-5 notebook](Day-5/padding_and_strides_demo.ipynb)** | Same vs valid vs stride 2 on MNIST |
@@ -35,7 +38,7 @@
 | 📗 | **[Day-3 notes](Day-3/README.md)** | CNN theory with diagrams and worked examples |
 | 📓 | **[Day-2 notebooks](Day-2/)** | 8 OpenCV notebooks |
 
-## 📚 What you will learn (60 topics)
+## 📚 What you will learn (70 topics)
 
 Every topic is marked ✅ and linked to the exact place it is taught. Click a topic to start.
 
@@ -138,17 +141,51 @@ Every topic is marked ✅ and linked to the exact place it is taught. Click a to
 
 </details>
 
+<details open>
+<summary><b>Day 7 · What each CNN layer sees: 10 topics</b></summary>
+
+| | Topic | You will learn |
+|:---:|---|---|
+| ✅ | [**What each part of VGG16 extracts**](day-7/README.md#1-the-short-answer) | colours → lines → textures → shapes → object parts |
+| ✅ | [**Two ways to look inside**](day-7/README.md#2-two-ways-to-look-inside) | feature maps show where, favourite patterns show what |
+| ✅ | [**VGG16, all 16 layers**](day-7/README.md#3-vgg16-all-16-layers) | size, parameters, receptive field and job of every layer |
+| ✅ | [**What each layer notices**](day-7/README.md#testing-early--local-deep--whole-object) | shuffle a photo: first layer changes 4 %, last 73 % |
+| ✅ | [**ResNet50**](day-7/README.md#resnet50-2015-add-the-input-back) | F(x) + x: learn only the change |
+| ✅ | [**InceptionV3**](day-7/README.md#inceptionv3-2015-several-filter-sizes-at-once) | four paths side by side, then stacked |
+| ✅ | [**MobileNetV2**](day-7/README.md#mobilenetv2-2018-split-the-convolution) | depthwise + 1×1: 8.5× fewer weights |
+| ✅ | [**EfficientNetB0**](day-7/README.md#efficientnetb0-2019-channel-attention-and-balanced-scaling) | turns useful channels up and others off |
+| ✅ | [**Grad-CAM**](day-7/README.md#5-same-photo-five-networks) | where five networks look in the same photo |
+| ✅ | [**Tested notebook**](day-7/cnn_layers_visualized.ipynb) | every claim checked against the real networks |
+
+</details>
+
 ## 🗺️ Learning journey
 
 | Day | Topic | Status | Open |
 |:---:|---|:---:|---|
-| **06** | Pooling, LeNet-5 and AlexNet | ✅ New | [Notes](Day-6/README.md) · [Notebook](Day-6/pooling_lenet_alexnet.ipynb) · [Checker](Day-6/verify_day6.py) · [Quick notes](Day-6/learning.txt) |
+| **07** | What each CNN layer sees: VGG16, ResNet, Inception, MobileNet, EfficientNet | ✅ New | [▶️ Live lab](https://shamiulriyad.github.io/Computer-Vision-Learning/day-7/cnn_vision_lab.html) · [Notes](day-7/README.md) · [Notebook](day-7/cnn_layers_visualized.ipynb) · [Checker](day-7/verify_day7.py) · [Quick notes](day-7/learning.txt) |
+| **06** | Pooling, LeNet-5 and AlexNet | ✅ Done | [Notes](Day-6/README.md) · [Notebook](Day-6/pooling_lenet_alexnet.ipynb) · [Checker](Day-6/verify_day6.py) · [Quick notes](Day-6/learning.txt) |
 | **05** | Padding and strides in a CNN | ✅ Done | [▶️ Live lab](https://shamiulriyad.github.io/Computer-Vision-Learning/Day-5/padding_stride_lab.html) · [Notes](Day-5/README.md) · [Notebook](Day-5/padding_and_strides_demo.ipynb) · [Quick notes](Day-5/learning.txt) |
 | **04** | The convolution operation (maths first) | ✅ Done | [▶️ Live lab](https://shamiulriyad.github.io/Computer-Vision-Learning/Day-4/convolution_lab.html) · [Notes](Day-4/README.md) · [Code](Day-4/) |
 | **03** | Convolutional Neural Networks (theory) | ✅ Done | [Notes](Day-3/README.md) · [Notebook](Day-3/filters_demo.ipynb) |
 | **02** | OpenCV fundamentals | ✅ Done | [Notebooks](Day-2/) |
 
 ---
+
+## Day 7: What does each CNN layer see?
+
+> **[▶️ Open the CNN Vision Lab](https://shamiulriyad.github.io/Computer-Vision-Learning/day-7/cnn_vision_lab.html)**. It runs in the browser; nothing to install.
+
+📗 **[Read the full notes](day-7/README.md)** · 📓 **[cnn_layers_visualized.ipynb](day-7/cnn_layers_visualized.ipynb)** · ✅ **[verify_day7.py](day-7/verify_day7.py)** · 📝 **[Quick notes](day-7/learning.txt)**
+
+Open five pretrained networks and look at what every layer extracts from one photo.
+
+- **VGG16, all 16 layers**: from colours and edges, through textures and shapes, to object parts
+- **Two views of every conv layer**: the pattern a filter likes best, and where it fires in the photo
+- **Four other ideas**: ResNet50 (add the input back), InceptionV3 (filter sizes in parallel), MobileNetV2 (depthwise convolution), EfficientNetB0 (channel attention)
+- **Tested**: sizes and parameters of all 16 layers match the real network; `verify_day7.py` re-checks 49 numbers
+
+![Grad-CAM of five networks on the same photo](day-7/images/gradcam_five_networks.png)
 
 ## Day 6: Pooling, LeNet-5 and AlexNet
 
@@ -248,7 +285,7 @@ The notebook compares RGB and BGR, splits colour channels, and runs a Sobel filt
 git clone https://github.com/shamiulriyad/Computer-Vision-Learning.git
 cd Computer-Vision-Learning
 pip install -r requirements.txt     # opencv-python, matplotlib
-pip install tensorflow              # only for the Day-5 and Day-6 notebooks
+pip install tensorflow "numpy<2.5"   # only for the Day-5, Day-6 and Day-7 notebooks
 ```
 
 Open the notebooks with Jupyter or VS Code (Jupyter extension), **from inside their day folder** (for example `Day-2/`) so the `data/...` image paths resolve. The Convolution Lab needs nothing: open the [live link](https://shamiulriyad.github.io/Computer-Vision-Learning/Day-4/convolution_lab.html), or open `Day-4/convolution_lab.html` locally.
@@ -262,7 +299,8 @@ Computer-Vision-Learning/
 ├── Day-3/              CNN notes, figures, filters notebook
 ├── Day-4/              Convolution Lab (HTML/JS), notes, NumPy verifier
 ├── Day-5/              Padding & Stride Lab (single HTML file), notes, Keras notebook
-└── Day-6/              Pooling, LeNet-5, AlexNet: notes, diagrams, tested notebook, number checker
+├── Day-6/              Pooling, LeNet-5, AlexNet: notes, diagrams, tested notebook, number checker
+└── day-7/              CNN Vision Lab (HTML), notes, tested notebook, figure script, number checker
 ```
 
 <details>

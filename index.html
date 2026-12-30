@@ -251,7 +251,7 @@
 <header class="hero" id="top">
   <div class="wrap">
     <div>
-      <span class="eyebrow"><span class="dot" aria-hidden="true"></span> New: Day 6, Pooling, LeNet-5 &amp; AlexNet</span>
+      <span class="eyebrow"><span class="dot" aria-hidden="true"></span> New: Day 7, what each CNN layer sees</span>
       <h1>Learning <span class="gradient-text">Computer Vision</span>, one day at a time.</h1>
       <p class="lead">From reading images with OpenCV to the maths inside a CNN. Each day is hands-on notebooks, clear notes, and interactive pages you can actually play with.</p>
       <div class="cta">
@@ -288,8 +288,8 @@
 
 <div class="stats">
   <div class="wrap">
-    <div class="stat"><b class="gradient-text">5</b><span>learning days</span></div>
-    <div class="stat"><b class="gradient-text">60</b><span>topics to learn</span></div>
+    <div class="stat"><b class="gradient-text">6</b><span>learning days</span></div>
+    <div class="stat"><b class="gradient-text">70</b><span>topics to learn</span></div>
     <div class="stat"><b class="gradient-text">8</b><span>hand-calc exercises</span></div>
     <div class="stat"><b class="gradient-text">22/22</b><span>maths checks passing</span></div>
   </div>
@@ -306,9 +306,24 @@
 
       <div class="timeline">
         <article class="day day--featured reveal">
+          <div class="day__num">07</div>
+          <div class="card">
+            <div class="card__top"><h3>What Does Each CNN Layer See?</h3><span class="badge badge--new">New · Interactive</span></div>
+            <p>Open VGG16 and click through all 16 layers: which pattern each filter looks for, and where it fires in a real photo. Then see how ResNet50, InceptionV3, MobileNetV2 and EfficientNetB0 do the same job with a different idea.</p>
+            <div class="tags"><span class="tag">VGG16</span><span class="tag">ResNet50</span><span class="tag">InceptionV3</span><span class="tag">MobileNetV2</span><span class="tag">EfficientNetB0</span><span class="tag">Grad-CAM</span></div>
+            <div class="links">
+              <a class="btn btn--primary" href="day-7/cnn_vision_lab.html">Open the lab</a>
+              <a class="arrow-link" href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md" target="_blank" rel="noopener">Read the notes →</a>
+              <a class="arrow-link" href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/cnn_layers_visualized.ipynb" target="_blank" rel="noopener">Keras notebook →</a>
+              <a class="arrow-link" href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/learning.txt" target="_blank" rel="noopener">Quick notes →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="day reveal">
           <div class="day__num">06</div>
           <div class="card">
-            <div class="card__top"><h3>Pooling, LeNet-5 and AlexNet</h3><span class="badge badge--new">New · Tested notebook</span></div>
+            <div class="card__top"><h3>Pooling, LeNet-5 and AlexNet</h3><span class="badge">Done · Tested notebook</span></div>
             <p>Why convolution alone wastes memory and depends on exact positions, how max, average and global pooling fix it, and how pooling fits into the two classic CNNs. Every LeNet-5 and AlexNet layer is worked out by hand, then checked against Keras; LeNet-5 scores 98.12&nbsp;% on the MNIST test set.</p>
             <div class="tags"><span class="tag">Max pooling</span><span class="tag">Global average pooling</span><span class="tag">Translation invariance</span><span class="tag">LeNet-5</span><span class="tag">AlexNet</span></div>
             <div class="links">
@@ -380,7 +395,7 @@
     <div class="wrap">
       <div class="head reveal">
         <span class="kicker">What you will learn</span>
-        <h2>60 topics, every one marked and linked</h2>
+        <h2>70 topics, every one marked and linked</h2>
         <p>Click any topic to jump straight to the place it is taught: a notebook, a section of the notes, or a part of the Convolution Lab.</p>
       </div>
       <p class="legend reveal"><span class="tick" aria-hidden="true">✓</span> covered and ready to learn &nbsp;&nbsp; <span class="tick tick--soon" aria-hidden="true">⏳</span> coming soon</p>
@@ -469,6 +484,21 @@
             <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#step-by-step-single-stream-version" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>AlexNet maths</b><small>every layer’s size and params, 227 not 224</small></span></a></li>
             <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/README.md#where-the-parameters-the-work-and-the-memory-are" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>Params vs compute vs memory</b><small>94 % of params in FC, 95 % of work in conv</small></span></a></li>
             <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-6/pooling_lenet_alexnet.ipynb" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>Tested notebook</b><small>hand maths = Keras, LeNet-5 98.12 % on test set</small></span></a></li>
+          </ul>
+        </div>
+        <div class="card topic-col reveal">
+          <div class="topic-col__head"><span class="topic-col__day">Day 07</span><h3>What each CNN layer sees</h3><span class="count">10 topics</span></div>
+          <ul class="tlist">
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#1-the-short-answer" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>What each part of VGG16 extracts</b><small>colours → lines → textures → shapes → object parts</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#2-two-ways-to-look-inside" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>Two ways to look inside</b><small>feature maps show where, favourite patterns show what</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#3-vgg16-all-16-layers" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>VGG16, all 16 layers</b><small>size, parameters, receptive field and job of every layer</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#testing-early--local-deep--whole-object" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>What each layer notices</b><small>shuffle a photo: first layer changes 4 %, last 73 %</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#resnet50-2015-add-the-input-back" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>ResNet50</b><small>F(x) + x: learn only the change</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#inceptionv3-2015-several-filter-sizes-at-once" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>InceptionV3</b><small>four paths side by side, then stacked</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#mobilenetv2-2018-split-the-convolution" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>MobileNetV2</b><small>depthwise + 1×1: 8.5× fewer weights</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#efficientnetb0-2019-channel-attention-and-balanced-scaling" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>EfficientNetB0</b><small>turns useful channels up and others off</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/README.md#5-same-photo-five-networks" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>Grad-CAM</b><small>where five networks look in the same photo</small></span></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/cnn_layers_visualized.ipynb" target="_blank" rel="noopener"><span class="tick" aria-hidden="true">✓</span><span><b>Tested notebook</b><small>every claim checked against the real networks</small></span></a></li>
           </ul>
         </div>
       </div>

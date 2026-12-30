@@ -1,0 +1,65 @@
+window.LAB = window.LAB || {};
+window.LAB['vgg16_tests'] = {
+ "layers": [
+  "block1_conv1",
+  "block1_conv2",
+  "block2_conv1",
+  "block2_conv2",
+  "block3_conv1",
+  "block3_conv2",
+  "block3_conv3",
+  "block4_conv1",
+  "block4_conv2",
+  "block4_conv3",
+  "block5_conv1",
+  "block5_conv2",
+  "block5_conv3"
+ ],
+ "photos": 7,
+ "colour_photos": 6,
+ "gray": [
+  0.368,
+  0.392,
+  0.162,
+  0.296,
+  0.321,
+  0.317,
+  0.382,
+  0.427,
+  0.458,
+  0.422,
+  0.363,
+  0.36,
+  0.475
+ ],
+ "shuffle": [
+  0.042,
+  0.041,
+  0.067,
+  0.101,
+  0.141,
+  0.147,
+  0.195,
+  0.27,
+  0.303,
+  0.373,
+  0.429,
+  0.485,
+  0.727
+ ],
+ "mirror": [
+  0.021,
+  0.022,
+  0.049,
+  0.097,
+  0.122,
+  0.1,
+  0.143,
+  0.14,
+  0.136,
+  0.18,
+  0.172,
+  0.162,
+  0.202
+ ]
+};
