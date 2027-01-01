@@ -2,11 +2,12 @@
 
     python assets/make_images.py
 
-Needs numpy and pillow. Writes assets/journey/day2.jpg ... day8.jpg and assets/photo.js
+Needs numpy and pillow. Writes assets/journey/day2.jpg ... day9.jpg and assets/photo.js
 (the photo as text, so the live filter also works when index.html is opened from disk).
 """
 import base64
 import io
+import json
 from pathlib import Path
 
 import numpy as np
@@ -128,6 +129,19 @@ for k, v in enumerate(versions):
     im.paste(v.resize((238, 158), Image.LANCZOS), ((k % 3) * 241, (k // 3) * 161))
 ImageDraw.Draw(im).rectangle([241, 161, 478, 318], outline=AMBER, width=5)
 save(im, 8)
+
+# Day 9: a random filter learns to find edges. Four strips: start, 10, 100 and 3,000 training steps.
+kernels = json.loads((ROOT / "Day-9" / "results.json").read_text())["learn_filter"]["kernels"]
+im = Image.new("RGB", (W, H))
+half = np.pad(np.array(photo.convert("L").resize((W // 2, H // 2), Image.LANCZOS)) / 255, 1, mode="edge")
+for k, kernel in enumerate(kernels):
+    out = sum(kernel[m][n] * half[m:m + H // 2, n:n + W // 2] for m in range(3) for n in range(3))
+    strip = chalk(np.abs(out) / 1.6).resize((W, H), Image.BICUBIC)
+    im.paste(strip.crop((k * 180, 0, (k + 1) * 180, H)), (k * 180, 0))
+d = ImageDraw.Draw(im)
+for k in (1, 2, 3):
+    d.line([k * 180, 0, k * 180, H], fill=AMBER, width=4)
+save(im, 9)
 
 # The live filter works on a 480 x 320 copy.
 buf = io.BytesIO()

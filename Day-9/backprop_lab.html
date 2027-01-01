@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backprop Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f3326'/%3E%3Cpath d='M6 6h5v5H6zM13.5 6h5v5h-5zM21 6h5v5h-5zM6 13.5h5v5H6zM21 13.5h5v5h-5zM6 21h5v5H6zM13.5 21h5v5h-5zM21 21h5v5h-5z' fill='%23b9d0c2'/%3E%3Cpath d='M13.5 13.5h5v5h-5z' fill='%23ffb81c'/%3E%3C/svg%3E">
+  <meta name="description" content="Day-9: step through the forward and backward pass of a tiny CNN with every number visible, then train it in your browser.">
+<style>
+/* Day-9 Backprop Lab. Colours and fonts: ../assets/theme.css
+   The numbers are the same as in tiny_cnn.py. */
+:root { --radius: 12px; --cell: 2.4rem; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); }
+a { color: var(--accent); }
+h1, h2, h3, h4 { line-height: 1.25; }
+h2 { margin: 0 0 0.4rem; font-size: 1.5rem; }
+h3 { margin: 0 0 0.3rem; font-size: 1.2rem; }
+code { font-family: var(--mono); font-size: 0.92em; background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+pre { font: 0.88rem/1.7 var(--mono); background: var(--code-bg); border-radius: 8px; padding: 0.8rem 1rem; overflow-x: auto; margin: 0.6rem 0; }
+.muted { color: var(--muted); }
+.small { font-size: 0.9rem; }
+.hero { padding: 2.2rem 16px 1.8rem; }
+.hero__inner, main { max-width: 1120px; margin: 0 auto; }
+.hero h1 { margin: 0 0 0.4rem; font-size: clamp(1.6rem, 4vw, 2.4rem); }
+.hero p { max-width: 760px; margin: 0.3rem 0; }
+.path { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.path a { border: 1px solid var(--border); border-radius: 999px; padding: 0.25rem 0.8rem; font-size: 0.9rem; text-decoration: none; }
+main { padding: 1.5rem 16px 4rem; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: clamp(1rem, 3vw, 1.8rem); margin-bottom: 1.5rem; }
+button, select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.9rem; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.55; cursor: default; }
+button[aria-pressed="true"], .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.row { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; margin: 0.8rem 0; }
+.ok { color: var(--ok); } .bad { color: var(--bad); }
+
+/* 1. slope */
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 1rem 2rem; align-items: center; }
+.two > * { min-width: 0; }
+.chart { display: block; width: 100%; height: auto; }
+.chart text { fill: var(--muted); font: 13px var(--sans); }
+.chart .axis { stroke: var(--border); }
+.chart .curve { fill: none; stroke: var(--muted); stroke-width: 2.5; }
+.chart .tangent { stroke: var(--window); stroke-width: 3; }
+.chart .trail { fill: none; stroke: var(--accent); stroke-width: 1.3; stroke-dasharray: 3 4; }
+.chart .loss { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.chart .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.chart .old { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+
+/* 2. the network: two rows of matrices, a gradient sits below its value */
+.steps { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.8rem 0; }
+.steps button { min-width: 2.3rem; padding: 0.25rem 0.5rem; }
+.steps span { align-self: center; font-size: 0.9rem; color: var(--muted); margin-inline: 0.4rem 0.1rem; }
+.net { overflow-x: auto; padding: 0.3rem 0.3rem 0.8rem; }
+.net__grid { display: grid; grid-template-columns: repeat(7, max-content); gap: 1.1rem 0.5rem; align-items: start; justify-content: space-between; min-width: max-content; }
+.net__title { grid-column: 1 / -1; font: 700 1rem var(--display); margin: 0; position: sticky; left: 0; width: max-content; }
+.box { border-radius: 8px; padding: 0.35rem; outline: 3px solid transparent; transition: opacity 0.2s; }
+.box.now { outline-color: var(--window); background: var(--window-soft); }
+.box.later { opacity: 0.35; }
+.box h4 { margin: 0 0 0.3rem; font-size: 0.9rem; font-family: var(--mono); white-space: nowrap; }
+.box p { margin: 0.35rem 0 0; font: 0.82rem var(--mono); white-space: pre; }
+.m { display: grid; gap: 2px; width: max-content; }
+.m > * { display: grid; place-items: center; width: var(--cell); height: 2.1rem; border: 0; border-radius: 4px; padding: 0; font: 500 0.74rem var(--mono); color: var(--text); background: var(--surface-2); }
+.m .pick { outline: 3px solid var(--window); outline-offset: -2px; z-index: 1; }
+.m .zero { color: var(--muted); }
+.m button:hover { outline: 2px solid var(--accent); outline-offset: -1px; }
+.m.pool > :nth-child(4n + 2) { margin-right: 7px; }   /* a gap between the 2×2 windows */
+.m.pool > :nth-child(n + 5):nth-child(-n + 8) { margin-bottom: 7px; }
+.out b { display: block; font: 700 1.05rem var(--mono); }
+.out span { font-size: 0.85rem; color: var(--muted); }
+.explain { border-left: 4px solid var(--window); background: var(--surface-2); border-radius: 0 8px 8px 0; padding: 0.8rem 1.1rem; min-height: 15.5rem; }
+.explain p { margin: 0.3rem 0; }
+.explain pre { background: var(--surface); }
+
+/* 3. training */
+.numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.7rem; margin: 0.8rem 0; }
+.numbers div { background: var(--surface-2); border-radius: 8px; padding: 0.5rem 0.8rem; }
+.numbers b { display: block; font: 700 1.3rem var(--mono); }
+.numbers span { font-size: 0.85rem; color: var(--muted); }
+
+/* 4. words */
+.words { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 2rem; margin: 0; }
+.words div { border-top: 1px solid var(--border); padding: 0.6rem 0; }
+.words dt { font-weight: 700; }
+.words dt code { margin-left: 0.3rem; font-weight: 500; }
+.words dd { margin: 0; }
+details { border-top: 1px solid var(--border); padding: 0.7rem 0; }
+summary { cursor: pointer; font-weight: 600; }
+</style>
+  <link rel="stylesheet" href="../assets/theme.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../index.html"><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="#b9d0c2"><rect x="0" y="0" width="8" height="8" rx="2"/><rect x="10" y="0" width="8" height="8" rx="2"/><rect x="20" y="0" width="8" height="8" rx="2"/><rect x="0" y="10" width="8" height="8" rx="2"/><rect x="20" y="10" width="8" height="8" rx="2"/><rect x="0" y="20" width="8" height="8" rx="2"/><rect x="10" y="20" width="8" height="8" rx="2"/><rect x="20" y="20" width="8" height="8" rx="2"/></g><rect x="10" y="10" width="8" height="8" rx="2" fill="#ffb81c"/></svg> CV Learning</a>
+    <nav aria-label="Site">
+      <a href="../index.html#journey">Lessons</a>
+      <a href="../Day-4/convolution_lab.html">Convolution</a>
+      <a href="../Day-5/padding_stride_lab.html">Padding &amp; stride</a>
+      <a href="../day-7/cnn_vision_lab.html">CNN vision</a>
+      <a href="../day-8/augmentation_lab.html">Augmentation</a>
+      <a href="../Day-9/backprop_lab.html" aria-current="page">Backprop</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="hero__inner">
+    <p class="muted">Day 9</p>
+    <h1>Backprop Lab</h1>
+    <p>How does a CNN find the numbers in its filters? It makes a guess, measures the mistake, and sends that mistake back through every layer. Here the network is so small that you can see every number.</p>
+    <div class="path">
+      <a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md">Notes</a>
+      <a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/backpropagation_cnn.ipynb">Notebook</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="slope">
+    <h2>1. First the idea: walk downhill</h2>
+    <p>A network with one weight: the input is 3, the right answer is 9, so the best weight is 3. The curve shows the loss (how wrong it is) for every weight. The yellow line is the <b>slope</b>, also called the <b>derivative</b>.</p>
+    <div class="two">
+      <svg class="chart" id="hill" viewBox="0 0 480 300" role="img" aria-label="Loss curve with the current weight and its slope"></svg>
+      <div>
+        <label>Weight w <input type="range" id="w" min="0.6" max="5.4" step="0.01" value="2"></label>
+        <label>Learning rate <select id="hill-lr"><option>0.01</option><option selected>0.05</option><option>0.1</option><option>0.12</option></select></label>
+        <div class="row">
+          <button class="primary" id="hill-step" type="button">One step downhill</button>
+          <button id="hill-reset" type="button">Start again</button>
+        </div>
+        <pre id="hill-maths"></pre>
+        <p id="hill-text" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="passes">
+    <h2>2. Step through the CNN</h2>
+    <p>A 5×5 image, one 2×2 filter, and one question with the answer yes or no. The top row is the forward pass. Below each box is its <b>gradient</b>: how much the loss changes when that number grows. Blue is positive, red is negative.</p>
+    <div class="row">
+      <button id="back" type="button">← Back</button>
+      <button class="primary" id="next" type="button">Next step →</button>
+      <label>Right answer <select id="y"><option value="1">yes (1)</option><option value="0">no (0)</option></select></label>
+      <button id="reset" type="button">Reset all</button>
+    </div>
+    <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+    <div class="net" tabindex="0" role="region" aria-label="All numbers of the network"><div class="net__grid" id="net"></div></div>
+    <div class="explain" id="explain" aria-live="polite"></div>
+    <p class="small muted">Click a pixel of the image to change it (0, 1, 2). In step 1 click a number of Z, in step 12 a number of ∂L/∂K, to see how it is made.</p>
+  </section>
+
+  <section class="card" id="train">
+    <h2>3. Train it</h2>
+    <p>One training step is everything above, followed by the update of all 10 numbers. The boxes in section 2 change too.</p>
+    <div class="row">
+      <button class="primary" id="train1" type="button">1 step</button>
+      <button id="train10" type="button">10 steps</button>
+      <label>Learning rate <select id="lr"><option>0.01</option><option selected>0.1</option><option>0.5</option><option>1</option></select></label>
+      <button id="train-reset" type="button">Start again</button>
+    </div>
+    <div class="numbers" id="numbers"></div>
+    <svg class="chart" id="losses" viewBox="0 0 760 220" role="img" aria-label="Loss after every training step"></svg>
+  </section>
+
+  <section class="card" id="words">
+    <h2>4. The maths words</h2>
+    <dl class="words">
+      <div><dt>Loss <code>L</code></dt><dd>How wrong the answer is. 0 is perfect.</dd></div>
+      <div><dt>Derivative <code>dL/dw</code></dt><dd>The slope: if w grows a little, how much does L change?</dd></div>
+      <div><dt>Partial derivative <code>∂L/∂w</code></dt><dd>The same, when there are many weights and only this one moves.</dd></div>
+      <div><dt>Gradient <code>∇L</code></dt><dd>All partial derivatives together, one for each weight.</dd></div>
+      <div><dt>Chain rule</dt><dd>For steps behind each other, multiply the slopes.</dd></div>
+      <div><dt>Backpropagation</dt><dd>The chain rule, worked out from the loss back to the image.</dd></div>
+      <div><dt>Gradient descent</dt><dd>new = old − learning rate × gradient.</dd></div>
+      <div><dt>Learning rate <code>lr</code></dt><dd>How big the step is. Too big and the loss jumps.</dd></div>
+      <div><dt>Sigmoid <code>σ(z)</code></dt><dd>Turns any number into a probability between 0 and 1.</dd></div>
+      <div><dt>ReLU <code>max(0, z)</code></dt><dd>Negative becomes 0. In the backward pass it is an open or closed gate.</dd></div>
+      <div><dt>Sum <code>Σ</code></dt><dd>Add everything up.</dd></div>
+      <div><dt>Bias <code>b</code></dt><dd>A number that is added at the end. It is learned too.</dd></div>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Check yourself</h2>
+    <details><summary>A weight is 0.5, its gradient is +2, the learning rate is 0.1. What is the new weight?</summary><p>0.5 − 0.1 × 2 = <b>0.3</b>. A positive slope means: smaller weight, smaller loss.</p></details>
+    <details><summary>The network says p = 0.8, but the right answer is 0. What is ∂L/∂z?</summary><p>p − y = <b>0.8</b>. Positive, so z has to go down.</p></details>
+    <details><summary>A pooling window holds 1, 5, 2, 3. The gradient 0.4 arrives. Who gets it?</summary><p>The <b>5</b> gets 0.4, the others get 0. Only the winner changed the output.</p></details>
+    <details><summary>Why is the gradient of a filter weight a sum?</summary><p>The same weight is used at every position of the image. Each position adds its error × the pixel under the weight.</p></details>
+    <details><summary>Does backpropagation change the weights?</summary><p>No. It finds the slopes. Gradient descent (the optimizer) changes the weights.</p></details>
+  </section>
+  <p class="small muted"><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md">Full notes</a> · The same network in Python: <code>tiny_cnn.py</code></p>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const num = (v, d = 3) => (Math.abs(v) < 0.5 * 10 ** -d ? "0" : String(+v.toFixed(d))).replace("-", "−");
+const br = (v, d = 3) => { const t = num(v, d); return t[0] === "−" ? `(${t})` : t; };
+
+/* ---------- 1. one weight: L = (3w − 9)² ---------- */
+const hill = { w: 2, trail: [2] };
+const L1 = w => (3 * w - 9) ** 2, S1 = w => 6 * (3 * w - 9);
+function drawHill() {
+  const px = w => 40 + (w - 0.5) / 5 * 425, py = l => 262 - Math.min(l, 400) / 52 * 245, w = hill.w, s = S1(w), lr = +$("hill-lr").value;
+  let d = "";
+  for (let v = 0.6; v <= 5.41; v += 0.05) d += (d ? "L" : "M") + px(v).toFixed(1) + " " + py(L1(v)).toFixed(1);
+  const half = Math.min(0.55, 9 / Math.max(Math.abs(s), 1)), on = w > 0.55 && w < 5.45;
+  const pts = hill.trail.filter(v => v > 0.55 && v < 5.45);
+  $("hill").innerHTML = `<line class="axis" x1="40" y1="262" x2="465" y2="262"/>` +
+    [1, 2, 3, 4, 5].map(v => `<text x="${px(v)}" y="280" text-anchor="middle">${v}</text>`).join("") +
+    `<text x="465" y="296" text-anchor="end">weight w</text><text x="40" y="14">loss L</text><path class="curve" d="${d}"/>` +
+    (pts.length > 1 ? `<path class="trail" d="M${pts.map(v => px(v) + " " + py(L1(v))).join("L")}"/>` : "") +
+    pts.map(v => `<circle class="old" cx="${px(v)}" cy="${py(L1(v))}" r="4"/>`).join("") +
+    (on ? `<line class="tangent" x1="${px(w - half)}" y1="${py(L1(w) - s * half)}" x2="${px(w + half)}" y2="${py(L1(w) + s * half)}"/><circle class="dot" cx="${px(w)}" cy="${py(L1(w))}" r="8"/>` : "");
+  $("hill-maths").textContent = `u = 3·w = ${num(3 * w, 2)}      L = (u − 9)² = ${num(L1(w), 2)}\n∂L/∂u = 2·(u − 9) = ${num(2 * (3 * w - 9), 2)}\n∂u/∂w = 3\n∂L/∂w = ${br(2 * (3 * w - 9), 2)} · 3 = ${num(s, 2)}   ← chain rule\n\nnew w = ${num(w, 2)} − ${lr} · ${br(s, 2)} = ${num(w - lr * s, 2)}`;
+  $("hill-text").textContent = !on ? "The steps were too big: the weight flew away. Start again with a smaller learning rate."
+    : Math.abs(s) < 0.3 ? "The slope is almost 0: this is the bottom. The weight hardly changes any more."
+    : s < 0 ? "The slope is negative: a bigger weight gives a smaller loss. So the weight grows."
+    : "The slope is positive: a smaller weight gives a smaller loss. So the weight shrinks.";
+  $("w").value = w;
+}
+$("w").oninput = () => { hill.w = +$("w").value; hill.trail = [hill.w]; drawHill(); };
+$("hill-lr").onchange = drawHill;
+$("hill-step").onclick = () => { if (Math.abs(hill.w) > 1e4) return; hill.w -= +$("hill-lr").value * S1(hill.w); hill.trail.push(hill.w); drawHill(); };
+$("hill-reset").onclick = () => { hill.w = 2; hill.trail = [2]; drawHill(); };
+
+/* ---------- 2. the tiny CNN, the same as tiny_cnn.py ---------- */
+const X0 = [[1, 0, 2, 2, 1], [2, 2, 1, 0, 1], [0, 1, 0, 2, 2], [0, 2, 0, 0, 0], [2, 1, 0, 2, 1]];
+const start = () => ({ K: [[0.5, 1], [-1, -0.5]], b: -0.5, w: [-1, -0.5, -1, 0.5], c: 0.5 });
+let X = X0.map(r => [...r]), net = start(), y = 1, history = [], step = 0, pickZ = [0, 0], pickK = [0, 0];
+const grid = (n, m, f) => Array.from({ length: n }, (_, r) => Array.from({ length: m }, (_, c) => f(r, c)));
+const sum = a => a.reduce((s, v) => s + v, 0);
+
+function forward(n) {
+  const Z = grid(4, 4, (r, c) => X[r][c] * n.K[0][0] + X[r][c + 1] * n.K[0][1] + X[r + 1][c] * n.K[1][0] + X[r + 1][c + 1] * n.K[1][1] + n.b);
+  const A = Z.map(r => r.map(v => Math.max(0, v))), win = [];
+  const P = grid(2, 2, (r, c) => {
+    let best = [2 * r, 2 * c];
+    for (const [i, j] of [[0, 1], [1, 0], [1, 1]]) if (A[2 * r + i][2 * c + j] > A[best[0]][best[1]]) best = [2 * r + i, 2 * c + j];
+    win.push(best);
+    return A[best[0]][best[1]];
+  });
+  const f = P.flat(), z = sum(f.map((v, i) => v * n.w[i])) + n.c, p = 1 / (1 + Math.exp(-z));
+  return { Z, A, P, win, f, z, p, L: y ? Math.log1p(Math.exp(-z)) : Math.log1p(Math.exp(z)) };
+}
+function backward(n, s) {
+  const dz = s.p - y, dw = s.f.map(v => dz * v), dP = grid(2, 2, (r, c) => dz * n.w[2 * r + c]), dA = grid(4, 4, () => 0);
+  s.win.forEach(([r, c], i) => { dA[r][c] = dP[i >> 1][i % 2]; });
+  const dZ = grid(4, 4, (r, c) => s.Z[r][c] > 0 ? dA[r][c] : 0);
+  const dK = grid(2, 2, (m, k) => sum(dZ.flatMap((row, r) => row.map((v, c) => v * X[r + m][c + k]))));
+  return { z: dz, w: dw, c: dz, P: dP, A: dA, Z: dZ, K: dK, b: sum(dZ.flat()) };
+}
+function update(n, d, lr) {
+  return { K: n.K.map((r, i) => r.map((v, j) => v - lr * d.K[i][j])), b: n.b - lr * d.b, w: n.w.map((v, i) => v - lr * d.w[i]), c: n.c - lr * d.c };
+}
+
+/** A matrix. opt: pick = highlighted cells, click = handler, pool = show the 2×2 windows, hide = no numbers yet */
+function matrix(M, opt = {}) {
+  const box = el("div", { className: "m" + (opt.pool ? " pool" : "") }), big = Math.max(...M.flat().map(Math.abs), 1e-9);
+  box.style.gridTemplateColumns = `repeat(${M[0].length}, auto)`;
+  M.forEach((row, r) => row.forEach((v, c) => {
+    const e = el(opt.click ? "button" : "span", { textContent: opt.hide ? "" : num(v, 2) });
+    if (opt.click) { e.type = "button"; e.setAttribute("aria-label", `${opt.name}, row ${r + 1}, column ${c + 1}: ${num(v, 2)}`); e.onclick = () => opt.click(r, c); }
+    if (!opt.hide) {
+      if (Math.abs(v) < 0.005) e.className = "zero";
+      else e.style.background = `rgb(var(--${v > 0 ? "pos" : "neg"}-rgb) / ${(0.12 + 0.38 * Math.abs(v) / big).toFixed(2)})`;
+    }
+    if (opt.pick && opt.pick.some(([i, j]) => i === r && j === c)) e.classList.add("pick");
+    box.append(e);
+  }));
+  return box;
+}
+const col = a => a.map(v => [v]);
+
+const NAMES = ["Convolution", "ReLU", "Max pool", "Flatten and dense", "Sigmoid", "Loss", "Back: loss and sigmoid", "Back: dense weights", "Back to the pool", "Back: max pool", "Back: ReLU", "Back: the filter", "Update"];
+function explain(s, d) {
+  const lr = +$("lr").value, [zr, zc] = pickZ, [kr, kc] = pickK, n = net;
+  const live = d.Z.flatMap((row, r) => row.map((v, c) => [v, r, c])).filter(t => Math.abs(t[0]) > 1e-9);
+  const terms = live.map(([v, r, c]) => `${br(v)}·${X[r + kr][c + kc]}`).join(" + ") || "0";
+  return [
+    `<p>Lay the filter on a 2×2 window of the image. Multiply, add everything up, add the bias. The marked window gives Z at row ${zr + 1}, column ${zc + 1}:</p>
+     <pre>${[[0, 0], [0, 1], [1, 0], [1, 1]].map(([i, j]) => `${X[zr + i][zc + j]}·${br(n.K[i][j])}`).join(" + ")} + ${br(n.b)} = ${num(s.Z[zr][zc])}</pre><p>Click another number of Z to see its window.</p>`,
+    `<p>Negative numbers become 0, positive numbers stay.</p><pre>A = max(0, Z)</pre><p>The network must remember which numbers were negative. The backward pass needs it.</p>`,
+    `<p>Keep the largest number of each 2×2 window. The winners are marked.</p><pre>P = ${s.f.map(v => num(v)).join(",  ")}</pre><p>This too must be remembered: <b>where</b> was the winner?</p>`,
+    `<p>Write the 4 numbers in one line (flatten), multiply each with its weight, add up, add the bias.</p><pre>z = ${s.f.map((v, i) => `${num(v)}·${br(n.w[i])}`).join(" + ")} + ${br(n.c)}\n  = ${num(s.z)}</pre>`,
+    `<p>Sigmoid turns z into a probability between 0 and 1.</p><pre>p = 1 / (1 + e^(−z)) = ${num(s.p)}</pre><p>The network says "yes" with ${num(100 * s.p, 1)} %. The right answer is <b>${y ? "yes" : "no"}</b>.</p>`,
+    `<p>One number that says how wrong this is (cross-entropy):</p><pre>L = −ln(${y ? "p" : "1 − p"}) = −ln(${num(y ? s.p : 1 - s.p)}) = ${num(s.L)}</pre><p>The forward pass is done. Now we turn around and ask for every number: if it grows a little, what happens to L?</p>`,
+    `<p>Two slopes, multiplied (chain rule). They always shrink to <b>prediction minus right answer</b>:</p><pre>∂L/∂p = ${y ? "−1/p" : "1/(1 − p)"} = ${num(y ? -1 / s.p : 1 / (1 - s.p))}\n∂p/∂z = p·(1 − p) = ${num(s.p * (1 - s.p))}\n∂L/∂z = p − y = ${num(s.p)} − ${y} = ${num(d.z)}</pre><p>${d.z < 0 ? "Negative: z should grow." : "Positive: z should shrink."}</p>`,
+    `<p>Rule of every dense layer: <b>error × input</b>.</p><pre>∂L/∂w = ${br(d.z)} · (${s.f.map(v => num(v)).join(", ")})\n      = (${d.w.map(v => num(v)).join(", ")})\n∂L/∂c = ${num(d.c)}</pre><p>${s.f.some(v => v === 0) ? "An input of 0 had no influence on the answer, so its weight gets the gradient 0." : "The larger the input, the larger the share of the blame."}</p>`,
+    `<p>To go one layer further back: <b>error × weight</b>. Then put the 4 numbers back into the 2×2 shape.</p><pre>∂L/∂P = ${br(d.z)} · (${n.w.map(v => num(v)).join(", ")})\n      = (${d.P.flat().map(v => num(v)).join(", ")})</pre>`,
+    `<p>Only the winner of each window changed the output. So only the winner gets the gradient, the other three get 0. The marked places are the winners from step 3.</p><pre>∂L/∂A = ∂L/∂P at the winner,  0 everywhere else</pre>`,
+    `<p>ReLU is a gate. Was Z positive? The gradient passes. Was it negative? It stops.</p><pre>∂L/∂Z = ∂L/∂A where Z > 0,  else 0</pre><p>${(k => k ? `Here ${k} gradient${k > 1 ? "s were" : " was"} stopped, because Z was not positive there (marked).` : "Here all gradients pass.")(d.A.flat().filter((v, i) => Math.abs(v) > 1e-9 && d.Z.flat()[i] === 0).length)}</p>`,
+    `<p>The heart of it. A filter weight was used at every position, so it collects from every position: <b>error × the pixel it was lying on</b>. For the marked weight:</p><pre>∂L/∂K = ${terms}\n      = ${num(d.K[kr][kc])}</pre><p>The marked pixels are the ones under this weight. Click another number of ∂L/∂K. The bias simply adds up the errors: ${num(d.b)}.</p>`,
+    `<p>All 10 gradients are known. Now every number takes one small step: <b>new = old − ${lr} · gradient</b>. For the first filter weight:</p><pre>${num(n.K[0][0])} − ${lr} · ${br(d.K[0][0])} = ${num(n.K[0][0] - lr * d.K[0][0])}</pre><p>With the new numbers the loss goes from ${num(s.L)} to <b>${num(forward(update(n, d, lr)).L)}</b>.</p><p><button class="primary" id="apply" type="button">Update all 10 numbers</button></p>`,
+  ][step];
+}
+
+function render() {
+  const s = forward(net), d = backward(net, s), at = step + 1;
+  const wins = s.win, [zr, zc] = pickZ, [kr, kc] = pickK;
+  const live = d.Z.flatMap((row, r) => row.map((v, c) => [v, r, c])).filter(t => Math.abs(t[0]) > 1e-9);
+  const stopped = d.A.flatMap((row, r) => row.map((v, c) => [r, c])).filter(([r, c]) => Math.abs(d.A[r][c]) > 1e-9 && d.Z[r][c] === 0);
+  /** box(title, content, step that makes it, steps in which it is marked, text below) */
+  const box = (title, make, from, mark, note) => {
+    const hide = at < from, b = el("div", { className: "box" + (mark.includes(at) ? " now" : "") + (hide ? " later" : "") + (at === from ? " made" : "") }, el("h4", { textContent: title }), make(hide));
+    if (note) b.append(el("p", { textContent: hide ? " " : note }));
+    return b;
+  };
+  const out = (hide, ...lines) => el("div", { className: "out" }, ...lines.flatMap(([label, v, from]) => [el("span", { textContent: label }), el("b", { textContent: at < from ? "?" : v })]));
+  const xPick = at === 1 ? [[0, 0], [0, 1], [1, 0], [1, 1]].map(([i, j]) => [zr + i, zc + j]) : at === 12 ? live.map(([, r, c]) => [r + kr, c + kc]) : [];
+  const buttons = () => [...$("net").querySelectorAll("button")], focused = buttons().indexOf(document.activeElement);
+  $("net").replaceChildren(
+    el("p", { className: "net__title", textContent: "Forward →" }),
+    box("image X", () => matrix(X, { name: "image", pick: xPick, click: (r, c) => { X[r][c] = (X[r][c] + 1) % 3; history = []; render(); } }), 0, [1, 12]),
+    box("filter K", () => matrix(net.K), 0, [1, 13], `b = ${num(net.b)}`),
+    box("Z", h => matrix(s.Z, { hide: h, name: "Z", pick: at === 1 ? [pickZ] : at === 11 ? stopped : [], click: at === 1 ? (r, c) => { pickZ = [r, c]; render(); } : null }), 1, [1, 2, 11]),
+    box("A = ReLU(Z)", h => matrix(s.A, { hide: h, pool: true, pick: at === 3 || at === 10 ? wins : [] }), 2, [2, 3, 10]),
+    box("max pool P", h => matrix(s.P, { hide: h }), 3, [3, 4, 8]),
+    box("weights w", () => matrix(col(net.w)), 0, [4, 9, 13], `c = ${num(net.c)}`),
+    box("output", h => out(h, ["z", num(s.z), 4], ["p (yes)", num(s.p), 5], ["loss L", num(s.L), 6]), 4, [4, 5, 6, 7]),
+    el("p", { className: "net__title", textContent: "← Backward" }),
+    el("div"),
+    box("∂L/∂K", h => matrix(d.K, { hide: h, name: "gradient of K", pick: at === 12 ? [pickK] : [], click: at === 12 ? (r, c) => { pickK = [r, c]; render(); } : null }), 12, [12, 13], `∂L/∂b\n${num(d.b)}`),
+    box("∂L/∂Z", h => matrix(d.Z, { hide: h, pick: at === 11 ? stopped : at === 12 ? live.map(([, r, c]) => [r, c]) : [] }), 11, [11, 12]),
+    box("∂L/∂A", h => matrix(d.A, { hide: h, pool: true, pick: at === 10 ? wins : [] }), 10, [10, 11]),
+    box("∂L/∂P", h => matrix(d.P, { hide: h }), 9, [9, 10]),
+    box("∂L/∂w", h => matrix(col(d.w), { hide: h }), 8, [8, 13], `∂L/∂c\n${num(d.c)}`),
+    box("∂L/∂z", h => out(h, ["p − y", num(d.z), 7]), 7, [7, 8, 9]),
+  );
+  if (focused >= 0) buttons()[focused]?.focus({ preventScroll: true });
+  const main = $("net").querySelector(".made") || $("net").querySelector(".now"), view = $("net").parentElement;   // small screens: show the active box
+  if (main && view.scrollWidth > view.clientWidth && focused < 0) view.scrollLeft = main.offsetLeft - view.offsetLeft - 12;
+  $("explain").innerHTML = `<h3>${at}. ${NAMES[step]}</h3>` + explain(s, d);
+  if (at === 13) $("apply").onclick = () => { trainSteps(1); step = 5; render(); };
+  for (const b of $("steps").querySelectorAll("button")) b.setAttribute("aria-pressed", +b.dataset.i === step);
+  $("back").disabled = step === 0;
+  $("next").disabled = step === NAMES.length - 1;
+  renderTraining(s);
+}
+NAMES.forEach((name, i) => {
+  if (i === 0 || i === 6 || i === 12) $("steps").append(el("span", { textContent: i === 0 ? "forward" : i === 6 ? "backward" : "" }));
+  const b = el("button", { type: "button", textContent: i + 1, title: name, onclick: () => { step = i; render(); } });
+  b.dataset.i = i;
+  b.setAttribute("aria-label", `Step ${i + 1}: ${name}`);
+  $("steps").append(b);
+});
+$("next").onclick = () => { step = Math.min(step + 1, NAMES.length - 1); render(); };
+$("back").onclick = () => { step = Math.max(step - 1, 0); render(); };
+$("y").onchange = () => { y = +$("y").value; history = []; render(); };
+function reset(all) {
+  net = start(); history = [];
+  if (all) { X = X0.map(r => [...r]); y = 1; $("y").value = "1"; step = 0; pickZ = [0, 0]; pickK = [0, 0]; }
+  render();
+}
+$("reset").onclick = () => reset(true);
+
+/* ---------- 3. training ---------- */
+function trainSteps(n) {
+  if (!history.length) history.push(forward(net).L);
+  for (let i = 0; i < n; i++) { net = update(net, backward(net, forward(net)), +$("lr").value); history.push(forward(net).L); }
+}
+function renderTraining(s) {
+  const n = Math.max(history.length - 1, 0), h = history.length ? history : [s.L], top = Math.max(...h, 0.1) * 1.1, wide = Math.max(10, h.length - 1);
+  $("numbers").innerHTML = [["training steps", n], ["p (yes), goal " + y, num(s.p)], ["loss", num(s.L)], ["filter K", net.K.flat().map(v => num(v, 2)).join(" ")]]
+    .map(([a, b], i) => `<div${i === 3 ? ' style="grid-column: span 2"' : ""}><span>${a}</span><b>${b}</b></div>`).join("");
+  const px = i => 45 + i / wide * 695, py = v => 185 - v / top * 165;
+  $("losses").innerHTML = [0, 0.5, 1].map(k => `<line class="axis" x1="45" x2="740" y1="${py(k * top)}" y2="${py(k * top)}"/><text x="38" y="${py(k * top) + 4}" text-anchor="end">${num(k * top, 2)}</text>`).join("") +
+    `<text x="45" y="204">0</text><text x="740" y="204" text-anchor="end">${wide} steps</text><text x="50" y="12">loss</text>` +
+    `<path class="loss" d="M${h.map((v, i) => px(i).toFixed(1) + " " + py(v).toFixed(1)).join("L")}"/>` +
+    (h.length < 60 ? h.map((v, i) => `<circle class="dot" cx="${px(i)}" cy="${py(v)}" r="5"/>`).join("") : "");
+}
+$("train1").onclick = () => { trainSteps(1); render(); };
+$("train10").onclick = () => { trainSteps(10); render(); };
+$("train-reset").onclick = () => reset(false);
+$("lr").onchange = () => render();
+
+drawHill();
+render();
+</script>
+</body>
+</html>

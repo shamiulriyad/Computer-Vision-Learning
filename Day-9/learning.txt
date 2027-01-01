@@ -1,0 +1,110 @@
+Day-9: How backpropagation works in a CNN
+=========================================
+Quick revision notes. Full notes: README.md   Notebook: backpropagation_cnn.ipynb
+Step through it: backprop_lab.html   Number checker: verify_day9.py
+
+
+1. Training = 4 steps, repeated
+-------------------------------
+  1. Forward pass    image -> layers -> prediction
+  2. Loss            one number: how wrong is it?
+  3. Backward pass   slope of the loss for every weight   <- BACKPROPAGATION
+  4. Update          new = old - learning rate * slope    <- GRADIENT DESCENT
+
+
+2. The maths words
+------------------
+  L          loss, 0 is perfect
+  dL/dw      derivative = slope: if w grows a little, how much does L change?
+  del L/del w  partial derivative: the same, only this one weight moves
+  gradient   all partial derivatives together
+  chain rule steps behind each other: MULTIPLY the slopes
+  lr         learning rate, size of the step
+  sigma(z)   sigmoid, 1 / (1 + e^-z), gives 0..1
+  delta      gradient that arrives from the layer behind
+
+  Slope negative -> weight grows.   Slope positive -> weight shrinks.
+
+  Example: L = (3w - 9)^2 at w = 2
+    u = 3w = 6,  dL/du = 2(6 - 9) = -6,  du/dw = 3
+    dL/dw = -6 * 3 = -18
+    lr 0.05:  w = 2 - 0.05 * (-18) = 2.9,  loss 9 -> 0.09
+
+
+3. ANN and CNN
+--------------
+  ANN  every weight is used once        gradient = error * input
+  CNN  a filter weight is used at       gradient = SUM over all positions
+       every position                              of error * pixel
+  Chain rule, loss and update are the same.
+
+
+4. The tiny CNN (10 numbers to learn)
+-------------------------------------
+  5x5 image -> 2x2 filter -> 4x4 -> ReLU -> max pool -> 2x2 -> flatten -> 1 neuron -> sigmoid
+
+  FORWARD
+    pooled values  2, 1.5, 0, 2.5
+    z = 2*(-1) + 1.5*(-0.5) + 0*(-1) + 2.5*0.5 + 0.5 = -1
+    p = sigmoid(-1) = 0.269       right answer y = 1
+    L = -ln(0.269) = 1.313
+
+  BACKWARD
+    dL/dz = p - y = -0.731
+    dL/dw = -0.731 * (2, 1.5, 0, 2.5)   = (-1.462, -1.097, 0, -1.828)
+    dL/dP = -0.731 * (-1, -0.5, -1, 0.5) = (0.731, 0.366, 0.731, -0.366)
+    max pool   only the winner of each window gets it
+    ReLU       closed where Z was negative: one 0.731 is stopped
+    filter     0.366*2 + 0.731*2 - 0.366*2 = 1.462   (top-left weight)
+    dL/dK = (1.462, 1.462, 0.366, 0.731),  dL/db = 0.731
+
+  UPDATE, lr 0.1
+    K = (0.354, 0.854, -1.037, -0.573)
+    p: 0.269 -> 0.607      L: 1.313 -> 0.500
+
+
+5. Going back through each layer
+--------------------------------
+  Dense             back: W^T * delta       own weights: delta * input
+  Convolution       back: turned K over delta   own weights: slide delta over X
+  ReLU              delta where z > 0, else 0
+  Max pool          delta to the winner, 0 to the rest
+  Average pool      delta / 4 to each pixel (2x2)
+  Flatten           back to the old shape
+  Sigmoid/softmax + cross-entropy    p - y
+
+  A gradient always has the same shape as the thing it belongs to.
+
+
+6. Is it right? Gradient check
+------------------------------
+  Make one weight a little larger, run forward again, divide the change of the loss by the nudge.
+    K[0,0] + 0.01:  loss 1.3133 -> 1.3279,  slope 1.47   (backprop: 1.462)
+  Too slow for training: 13,610 weights = 27,220 forward passes.
+  Backpropagation: 1 forward + 1 backward.
+
+
+7. Measured (NumPy only, no TensorFlow)
+---------------------------------------
+  Random 3x3 filter + photo + wanted edges -> Sobel filter after 3,000 steps
+  Small CNN, 5,000 MNIST digits, 5 runs:  7.8 % -> 92.6 % on 10,000 new digits
+  8 hidden layers, sigmoid: gradient in layer 1 is 76,000 times smaller than in layer 8
+  8 hidden layers, ReLU:    about the same size
+
+
+8. What can go wrong
+--------------------
+  Vanishing gradient   slopes < 1 multiplied many times    -> ReLU, good start, ResNet shortcuts
+  Exploding gradient   numbers > 1 multiplied many times   -> clipping, smaller lr
+  Dead ReLU            z always negative, no gradient      -> smaller lr, Leaky ReLU
+  lr too big: loss jumps.   lr too small: nothing happens.
+  All weights equal at the start: filters stay copies      -> start random
+
+
+9. Common mistakes
+------------------
+  - "backprop changes the weights": no, it finds the slopes. The optimizer changes them
+  - forgetting the minus in the update
+  - forgetting the sum over all filter positions
+  - giving the max pool gradient to all four pixels
+  - updating a weight before all gradients are calculated

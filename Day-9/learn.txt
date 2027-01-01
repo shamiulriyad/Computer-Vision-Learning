@@ -1,0 +1,9 @@
+Backpropagation Works in CNN
+
+eigula niye theroy ann cnn etc 
+
+archtector etc
+
+
+
+fowread pass , backword pass

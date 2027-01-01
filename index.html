@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Computer Vision Learning</title>
-  <meta name="description" content="Learn computer vision step by step: seven lessons from opening a photo in Python to looking inside a neural network, with interactive labs.">
+  <meta name="description" content="Learn computer vision step by step: eight lessons from opening a photo in Python to looking inside a neural network, with interactive labs.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f3326'/%3E%3Cpath d='M6 6h5v5H6zM13.5 6h5v5h-5zM21 6h5v5h-5zM6 13.5h5v5H6zM21 13.5h5v5h-5zM6 21h5v5H6zM13.5 21h5v5h-5zM21 21h5v5h-5z' fill='%23b9d0c2'/%3E%3Cpath d='M13.5 13.5h5v5h-5z' fill='%23ffb81c'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Changed a CSS or JS file? Raise its ?v= number, or browsers may keep the old copy. -->
   <link rel="stylesheet" href="assets/theme.css?v=2">
-  <link rel="stylesheet" href="assets/home.css?v=3">
+  <link rel="stylesheet" href="assets/home.css?v=4">
 </head>
 <body>
 
@@ -31,10 +31,10 @@
     <div class="wrap">
       <div>
         <h1>See how a computer sees</h1>
-        <p>Seven lessons, from opening a photo in Python to looking inside a neural network. Read, run the code, and try the maths in your browser.</p>
+        <p>Eight lessons, from opening a photo in Python to looking inside a neural network. Read, run the code, and try the maths in your browser.</p>
         <div class="hero__links">
           <a class="btn" href="#journey">Start with Day 2</a>
-          <a href="day-8/augmentation_lab.html">See the newest lab</a>
+          <a href="Day-9/backprop_lab.html">See the newest lab</a>
         </div>
       </div>
 
@@ -57,7 +57,7 @@
   <section class="section">
     <div class="wrap course">
       <aside class="topics" id="topics" aria-labelledby="topics-title">
-        <h2 id="topics-title">All 84 topics</h2>
+        <h2 id="topics-title">All 100 topics</h2>
         <input class="search" id="search" type="search" placeholder="Search, e.g. stride" aria-label="Search topics" autocomplete="off">
         <p id="search-status" aria-live="polite"></p>
         <details class="group">
@@ -180,10 +180,31 @@
             <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/data_augmentation.ipynb"><b>Tested notebook</b><small>by hand = OpenCV, random batches, boxes</small></a></li>
           </ul>
         </details>
+        <details class="group">
+          <summary>Day 9: Backpropagation <span>16<i> topics</i></span></summary>
+          <ul>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md#1-the-short-answer"><b>The training loop</b><small>forward pass, loss, backward pass, update</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md#2-the-maths-words"><b>The maths words</b><small>loss, derivative, gradient and the symbols ∂, Σ, σ</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md#derivative--slope"><b>Derivative</b><small>the slope of the loss, seen on a curve</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md#chain-rule--multiply-the-slopes"><b>Chain rule</b><small>steps behind each other: multiply the slopes</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md#gradient-descent--walk-downhill"><b>Gradient descent</b><small>walk downhill, and choose the learning rate</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md#3-first-an-ann"><b>Backpropagation in an ANN</b><small>two hidden neurons, every number by hand</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md#4-ann-and-cnn-what-is-different"><b>ANN and CNN compared</b><small>one product against a sum over all positions</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md#5-our-tiny-cnn"><b>A CNN with 10 weights</b><small>5×5 image, 2×2 filter, max pool, one neuron</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md#6-forward-pass-step-by-step"><b>Forward pass</b><small>from the image to the loss, 6 steps</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md#7-backward-pass-step-by-step"><b>Backward pass</b><small>from the loss to the filter, 6 steps</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md#8-the-update"><b>Updating the weights</b><small>one step: 26.9 % becomes 60.7 %</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md#9-the-rules-for-every-layer"><b>Rules for every layer</b><small>dense, conv, ReLU, pooling, flatten, softmax</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md#how-do-we-know-the-gradients-are-right"><b>Gradient check</b><small>nudge a weight and compare the slope</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md#10-what-it-can-do"><b>A filter learns by itself</b><small>a random filter becomes the Sobel filter</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md#11-what-can-go-wrong"><b>Vanishing gradients</b><small>sigmoid against ReLU, measured in 9 layers</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/backpropagation_cnn.ipynb"><b>Tested notebook</b><small>every step in its own cell, same result as TensorFlow</small></a></li>
+          </ul>
+        </details>
       </aside>
 
       <div class="course__main">
-      <h2 id="journey">One photo, seven lessons</h2>
+      <h2 id="journey">One photo, eight lessons</h2>
       <p>The pictures show what each lesson does, using the same photo every time. Start at the top if you are new.</p>
       <div class="progress"><span class="progress__cells" id="progress-cells" aria-hidden="true"></span><span id="progress-text" aria-live="polite"></span></div>
       <ol class="lessons">
@@ -280,6 +301,20 @@
             </div>
           </div>
         </li>
+        <li class="lesson" id="day-9">
+          <a href="Day-9/backprop_lab.html" tabindex="-1" aria-hidden="true"><img src="assets/journey/day9.jpg" width="720" height="480" alt="The car photo in four strips: a random filter slowly learns to show only the edges" loading="lazy"></a>
+          <div>
+            <span class="lesson__day">Day 9</span>
+            <h3>How a CNN learns</h3>
+            <p>Follow one mistake back through every layer and calculate all gradients by hand. Then watch a random filter become an edge filter.</p>
+            <div class="lesson__links">
+              <a class="btn" href="Day-9/backprop_lab.html">Open the lab</a>
+              <a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/README.md">Notes</a>
+              <a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/Day-9/backpropagation_cnn.ipynb">Notebook</a>
+              <button class="done" type="button" data-day="9" aria-label="Mark as done, Day 9" aria-pressed="false">Mark as done</button>
+            </div>
+          </div>
+        </li>
       </ol>
       </div>
     </div>
@@ -288,7 +323,7 @@
   <section class="section labs" id="labs">
     <div class="wrap">
       <h2>Learn by trying</h2>
-      <p>Four labs that run in your browser. Nothing to install.</p>
+      <p>Five labs that run in your browser. Nothing to install.</p>
       <div class="labs__grid">
         <a class="lab" href="Day-4/convolution_lab.html">
           <picture><source srcset="assets/lab_day4_dark.png" media="(prefers-color-scheme: dark)"><img src="assets/lab_day4.png" width="800" height="512" alt="" loading="lazy"></picture>
@@ -305,6 +340,10 @@
         <a class="lab" href="day-8/augmentation_lab.html">
           <picture><source srcset="assets/lab_day8_dark.png" media="(prefers-color-scheme: dark)"><img src="assets/lab_day8.png" width="800" height="512" alt="" loading="lazy"></picture>
           <b>Augmentation Lab</b>Flip, turn and stretch a photo, and follow one pixel through the maths.
+        </a>
+        <a class="lab" href="Day-9/backprop_lab.html">
+          <picture><source srcset="assets/lab_day9_dark.png" media="(prefers-color-scheme: dark)"><img src="assets/lab_day9.png" width="800" height="512" alt="" loading="lazy"></picture>
+          <b>Backprop Lab</b>Step through the forward and backward pass, then train the network.
         </a>
       </div>
     </div>
