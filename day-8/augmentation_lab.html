@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Augmentation Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f3326'/%3E%3Cpath d='M6 6h5v5H6zM13.5 6h5v5h-5zM21 6h5v5h-5zM6 13.5h5v5H6zM21 13.5h5v5h-5zM6 21h5v5H6zM13.5 21h5v5h-5zM21 21h5v5h-5z' fill='%23b9d0c2'/%3E%3Cpath d='M13.5 13.5h5v5h-5z' fill='%23ffb81c'/%3E%3C/svg%3E">
+  <meta name="description" content="Day-8: flip, rotate, zoom, crop, shift and stretch a photo in your browser, follow one pixel through the maths, and make random training batches.">
+<style>
+/* Day-8 Augmentation Lab. Colours and fonts: ../assets/theme.css
+   The photo comes from ../assets/photo.js, the scores from lab_data/results.js (make_figures.py). */
+:root { --radius: 12px; --normal: #2a78d6; --moved: #eb6834; }
+@media (prefers-color-scheme: dark) { :root { --normal: #3987e5; --moved: #d95926; } }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); }
+a { color: var(--accent); }
+h1, h2, h3, h4 { line-height: 1.25; }
+h2 { margin: 0 0 0.4rem; font-size: 1.5rem; }
+h3 { margin: 0 0 0.3rem; font-size: 1.25rem; }
+code { font-family: var(--mono); font-size: 0.92em; background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+pre { font: 0.88rem/1.6 var(--mono); background: var(--code-bg); border-radius: 8px; padding: 0.8rem 1rem; overflow-x: auto; margin: 0.6rem 0; }
+.muted { color: var(--muted); }
+.small { font-size: 0.9rem; }
+.hero { padding: 2.2rem 16px 1.8rem; }
+.hero__inner, main { max-width: 1120px; margin: 0 auto; }
+.hero h1 { margin: 0 0 0.4rem; font-size: clamp(1.6rem, 4vw, 2.4rem); }
+.hero p { max-width: 760px; margin: 0.3rem 0; }
+.path { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.path a { border: 1px solid var(--border); border-radius: 999px; padding: 0.25rem 0.8rem; font-size: 0.9rem; text-decoration: none; }
+main { padding: 1.5rem 16px 4rem; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: clamp(1rem, 3vw, 1.8rem); margin-bottom: 1.5rem; }
+button, select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.9rem; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.55; cursor: default; }
+button[aria-pressed="true"], .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.types { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.9rem 0 1.2rem; }
+
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
+.pair figure { margin: 0; }
+.pair canvas { display: block; width: 100%; height: auto; border-radius: 8px; background: #000; }
+#before { cursor: crosshair; }
+figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 0.3rem; }
+.sliders { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; margin: 1rem 0; align-items: end; min-height: 3.4rem; }
+.sliders label { display: grid; gap: 0.15rem; font-size: 0.9rem; flex: 1 1 200px; max-width: 330px; }
+.sliders output { font-family: var(--mono); font-weight: 700; }
+input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.explain { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 0.4rem 2rem; }
+.explain h4 { margin: 0.9rem 0 0.2rem; font-size: 1rem; }
+.explain p { margin: 0.2rem 0; }
+.explain > div { min-width: 0; }
+.matrix { display: inline-grid; grid-template-columns: repeat(2, auto); gap: 0.1rem 1.2rem; font: 700 1rem var(--mono); border-inline: 2px solid var(--text); border-radius: 6px; padding: 0.35rem 0.9rem; text-align: right; margin: 0.3rem 0; }
+.warn { border-left: 4px solid var(--window); background: var(--surface-2); padding: 0.6rem 1rem; border-radius: 0 8px 8px 0; margin: 0.8rem 0; }
+
+.checks { display: flex; flex-wrap: wrap; gap: 0.5rem 1.3rem; margin: 0.8rem 0; }
+.checks label { display: inline-flex; gap: 0.4rem; align-items: center; cursor: pointer; }
+.checks input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+.row { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; margin: 0.8rem 0; }
+.batch { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 220px), 1fr)); gap: 0.6rem; }
+.batch canvas { width: 100%; height: auto; display: block; border-radius: 6px; background: #000; }
+
+.cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr)); gap: 1rem; }
+.case { border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; display: flex; flex-direction: column; }
+.case canvas { width: 100%; height: auto; border-radius: 6px; display: block; }
+.case p { margin: 0.5rem 0; }
+.case .row { margin: auto 0 0; }
+.case .answer { min-height: 3.2em; font-size: 0.92rem; }
+.ok { color: var(--ok); } .bad { color: var(--bad); }
+
+.scores { width: 100%; border-collapse: collapse; min-width: 560px; }
+.scores th, .scores td { padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--border); text-align: left; }
+.scores th { color: var(--muted); font-size: 0.88rem; font-weight: 600; }
+.scores .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.scores tr.base td { font-weight: 700; }
+.plot { position: relative; height: 1.4rem; min-width: 200px; background: linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat; }
+.plot i { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--normal); box-shadow: 0 0 0 2px var(--surface); }
+.plot i.moved { background: var(--moved); border-radius: 2px; rotate: 45deg; }
+.plot u { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--muted); opacity: 0.6; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; font-size: 0.9rem; color: var(--muted); }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--normal); margin-right: 0.45rem; }
+.legend i.moved { background: var(--moved); border-radius: 2px; rotate: 45deg; }
+.scroll { overflow-x: auto; }
+details { border-top: 1px solid var(--border); padding: 0.7rem 0; }
+summary { cursor: pointer; font-weight: 600; }
+</style>
+  <link rel="stylesheet" href="../assets/theme.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="../index.html"><svg viewBox="0 0 28 28" aria-hidden="true"><g fill="#b9d0c2"><rect x="0" y="0" width="8" height="8" rx="2"/><rect x="10" y="0" width="8" height="8" rx="2"/><rect x="20" y="0" width="8" height="8" rx="2"/><rect x="0" y="10" width="8" height="8" rx="2"/><rect x="20" y="10" width="8" height="8" rx="2"/><rect x="0" y="20" width="8" height="8" rx="2"/><rect x="10" y="20" width="8" height="8" rx="2"/><rect x="20" y="20" width="8" height="8" rx="2"/></g><rect x="10" y="10" width="8" height="8" rx="2" fill="#ffb81c"/></svg> CV Learning</a>
+    <nav aria-label="Site">
+      <a href="../index.html#journey">Lessons</a>
+      <a href="../Day-4/convolution_lab.html">Convolution</a>
+      <a href="../Day-5/padding_stride_lab.html">Padding &amp; stride</a>
+      <a href="../day-7/cnn_vision_lab.html">CNN vision</a>
+      <a href="../day-8/augmentation_lab.html" aria-current="page">Augmentation</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="hero__inner">
+    <p class="muted">Day 8</p>
+    <h1>Augmentation Lab</h1>
+    <p>Data augmentation makes new training images by changing the ones you have. A flipped car is still a car, so the label stays and the network sees more variety. Try every type on a real photo.</p>
+    <div class="path">
+      <a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/README.md">Notes</a>
+      <a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/data_augmentation.ipynb">Notebook</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="try">
+    <h2>1. Try each type</h2>
+    <p>Choose a type and move the slider. Click anywhere on the left photo to follow that pixel.</p>
+    <div class="types" id="types" role="group" aria-label="Augmentation type"></div>
+    <div class="pair">
+      <figure><canvas id="before" width="480" height="320" role="img" aria-label="Original photo of an orange sports car, with a marked pixel"></canvas><figcaption>Before, 480×320 pixels</figcaption></figure>
+      <figure><canvas id="after" width="480" height="320" role="img" aria-label="The photo after augmentation"></canvas><figcaption id="after-text">After</figcaption></figure>
+    </div>
+    <div class="sliders" id="sliders"></div>
+    <div class="explain" id="explain" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="batch">
+    <h2>2. Make a random batch</h2>
+    <p>In training you don't choose the angle yourself. You choose a <b>range</b>, and every image gets a new random value each time it is used. Press the button a few times: each press is what the network would see in the next epoch.</p>
+    <div class="checks" id="checks"></div>
+    <div class="row">
+      <label>Strength <select id="strength"><option value="0.5">weak</option><option value="1" selected>normal</option><option value="3">too strong</option></select></label>
+      <label>Empty corners <select id="fill"><option>reflect</option><option>nearest</option><option>constant</option><option>wrap</option></select></label>
+      <button class="primary" id="again" type="button">Next epoch</button>
+      <span class="muted" id="epoch" aria-live="polite"></span>
+    </div>
+    <div class="batch" id="grid"></div>
+    <p>The same settings as Keras layers:</p>
+    <pre id="code"></pre>
+  </section>
+
+  <section class="card" id="label">
+    <h2>3. Is the label still right?</h2>
+    <p>The one rule of augmentation: the new image must still deserve the old label. Decide for each one.</p>
+    <div class="cases" id="cases"></div>
+    <p id="score" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="results">
+    <h2>4. Does it help? We measured it</h2>
+    <p id="results-text"></p>
+    <div class="legend"><span><i></i>normal test images</span><span><i class="moved"></i>the same images, moved and turned</span><span>thin line = no augmentation, normal test</span></div>
+    <div class="scroll"><table class="scores" id="scores"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Check yourself</h2>
+    <div id="quiz"></div>
+  </section>
+  <p class="small muted"><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/README.md">Full notes</a> · Scores made by <code>augmentation_experiment.py</code></p>
+</main>
+
+<script src="../assets/photo.js"></script>
+<script src="lab_data/results.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const W = 480, H = 320, CX = W / 2, CY = H / 2;
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const num = (v, d = 2) => String(+v.toFixed(d)).replace("-", "−");
+const plus = v => (v < 0 ? "− " : "+ ") + num(Math.abs(v), 1);
+
+/* ---------- geometry: x' = a·dx + b·dy, y' = c·dx + d·dy, measured from the centre, then shifted ---------- */
+const I = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
+const rot = deg => { const t = deg * Math.PI / 180; return { ...I, a: Math.cos(t), b: Math.sin(t), c: -Math.sin(t), d: Math.cos(t) }; };
+const mul = (p, q) => ({ a: p.a * q.a + p.b * q.c, b: p.a * q.b + p.b * q.d, c: p.c * q.a + p.d * q.c, d: p.c * q.b + p.d * q.d,
+                         tx: p.a * q.tx + p.b * q.ty + p.tx, ty: p.c * q.tx + p.d * q.ty + p.ty });   // first q, then p
+const move = (m, x, y) => [m.a * (x - CX) + m.b * (y - CY) + CX + m.tx, m.c * (x - CX) + m.d * (y - CY) + CY + m.ty];
+
+/** Draw the photo through m onto a 480×320 drawing area of ctx (k = size of ctx relative to that). */
+function drawWarped(ctx, img, m, fill = "constant", k = 1, empty = "#000") {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = empty;
+  ctx.fillRect(0, 0, W * k, H * k);
+  const e = CX + m.tx - m.a * CX - m.b * CY, f = CY + m.ty - m.c * CX - m.d * CY;
+  const base = () => ctx.setTransform(m.a * k, m.c * k, m.b * k, m.d * k, e * k, f * k);
+  base();
+  if (fill === "nearest") {
+    const far = 2000;
+    for (const [sx, dx, dw] of [[0, -far, far + 1], [W - 1, W - 1, far + 1]]) {
+      ctx.drawImage(img, sx, 0, 1, H, dx, 0, dw, H);
+      for (const [sy, dy] of [[0, -far], [H - 1, H]]) ctx.drawImage(img, sx, sy, 1, 1, dx, dy, dw, far);
+    }
+    for (const [sy, dy] of [[0, -far], [H - 1, H - 1]]) ctx.drawImage(img, 0, sy, W, 1, 0, dy, W, far + 1);
+  } else if (fill !== "constant") {
+    for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) {
+      if (!i && !j) continue;
+      base();
+      ctx.translate(i * W, j * H);
+      if (fill === "reflect") {
+        if (i % 2) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+        if (j % 2) { ctx.translate(0, H); ctx.scale(1, -1); }
+      }
+      ctx.drawImage(img, 0, 0, W, H);
+    }
+  }
+  base();
+  ctx.drawImage(img, 0, 0, W, H);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+function eachPixel(ctx, f) {
+  const d = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
+  for (let i = 0; i < d.data.length; i += 4) for (let c = 0; c < 3; c++) d.data[i + c] = f(d.data[i + c]);
+  ctx.putImageData(d, 0, 0);
+}
+const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+
+/* ---------- every type: sliders [key, label, min, max, step, start, unit], matrix or pixel change, text ---------- */
+const TYPES = {
+  hflip: { name: "Horizontal flip", s: [], m: () => ({ ...I, a: -1 }),
+    what: "Mirror left and right. The distance from the centre keeps its size and changes its sign.",
+    use: "Almost every photo task: cars, animals, faces, food. It is the safest first choice.",
+    care: "Text, digits, arrows and left/right labels: “b” becomes “d”, and a right-turn sign becomes a left-turn sign.",
+    cv: () => "cv2.flip(img, 1)          # same as img[:, ::-1]", keras: () => 'layers.RandomFlip("horizontal")' },
+  vflip: { name: "Vertical flip", s: [], m: () => ({ ...I, d: -1 }),
+    what: "Mirror top and bottom.",
+    use: "Pictures with no natural up or down: satellite, microscope, tiles, products lying on a belt.",
+    care: "Everyday photos. No test photo shows a car on its roof with the sky below, so the network learns something it never needs.",
+    cv: () => "cv2.flip(img, 0)          # same as img[::-1]", keras: () => 'layers.RandomFlip("vertical")' },
+  rotation: { name: "Rotation", s: [["deg", "Angle", -180, 180, 1, 20, "°"]], m: v => rot(v.deg),
+    what: "Turn the photo around its centre. Plus is counter-clockwise.",
+    use: "Hand-held cameras and handwriting. ±10° to ±20° is usually enough.",
+    care: "Large angles turn 6 into 9. The corners become empty and must be filled.",
+    cv: v => `M = cv2.getRotationMatrix2D((w/2, h/2), ${v.deg}, 1.0)\ncv2.warpAffine(img, M, (w, h))`,
+    keras: v => `layers.RandomRotation(${num(Math.abs(v.deg) / 360, 3)})   # ${Math.abs(v.deg)}/360 of a full turn, both directions` },
+  zoom: { name: "Scaling / zoom", s: [["z", "Zoom", 0.5, 2, 0.05, 1.4, "×"]], m: v => ({ ...I, a: v.z, d: v.z }),
+    what: "Multiply both directions by the same number. Above 1 zooms in, below 1 zooms out. The shape stays correct.",
+    use: "Objects that can be near or far away.",
+    care: "Too much zoom in cuts the object off. Too much zoom out makes it tiny.",
+    cv: v => `M = cv2.getRotationMatrix2D((w/2, h/2), 0, ${v.z})\ncv2.warpAffine(img, M, (w, h))`,
+    keras: () => "layers.RandomZoom(0.2)    # careful: in Keras a NEGATIVE value zooms in" },
+  crop: { name: "Cropping", s: [["p", "Crop size", 30, 100, 1, 60, " %"], ["x", "From the left", 0, 100, 1, 15, " %"], ["y", "From the top", 0, 100, 1, 70, " %"]],
+    m: v => { const k = 100 / v.p, x0 = (W - W / k) * v.x / 100, y0 = (H - H / k) * v.y / 100; return { ...I, a: k, d: k, tx: k * (CX - x0) - CX, ty: k * (CY - y0) - CY }; },
+    what: "Cut out a part (the yellow box), then resize it to the full size so every image in the batch has the same shape.",
+    use: "Large photos. The network learns to recognise an object from a part of it. AlexNet was trained on random 224×224 crops of 256×256 images.",
+    care: "A small crop can miss the object completely. Then the label is wrong.",
+    cv: v => { const w = Math.round(W * v.p / 100), h = Math.round(H * v.p / 100), x = Math.round((W - w) * v.x / 100), y = Math.round((H - h) * v.y / 100); return `part = img[${y}:${y + h}, ${x}:${x + w}]     # rows first, then columns\ncv2.resize(part, (480, 320))`; },
+    keras: v => `layers.RandomCrop(${Math.round(H * v.p / 100)}, ${Math.round(W * v.p / 100)})   # careful: one random place for the whole batch` },
+  translation: { name: "Translation", s: [["tx", "Right", -240, 240, 1, 80, " px"], ["ty", "Down", -160, 160, 1, 30, " px"]], m: v => ({ ...I, tx: v.tx, ty: v.ty }),
+    what: "Slide the photo. Every pixel moves by the same amount.",
+    use: "Objects that are not always in the middle.",
+    care: "A big shift pushes the object out of the picture.",
+    cv: v => `M = np.float32([[1, 0, ${v.tx}], [0, 1, ${v.ty}]])\ncv2.warpAffine(img, M, (w, h))`,
+    keras: v => `layers.RandomTranslation(${num(Math.abs(v.ty) / H)}, ${num(Math.abs(v.tx) / W)})   # height first, as a part of the size` },
+  stretch: { name: "Stretching", s: [["sx", "Width", 0.5, 2, 0.05, 1.5, "×"], ["sy", "Height", 0.5, 2, 0.05, 1, "×"]], m: v => ({ ...I, a: v.sx, d: v.sy }),
+    what: "Like zoom, but width and height get different numbers. This changes the shape.",
+    use: "Objects seen from slightly different angles, and handwriting, which can be wide or narrow.",
+    care: "When shape is the answer: a stretched circle is no longer a circle.",
+    cv: v => `M = np.float32([[${v.sx}, 0, w/2*(1 - ${v.sx})], [0, ${v.sy}, h/2*(1 - ${v.sy})]])\ncv2.warpAffine(img, M, (w, h))`,
+    keras: () => "layers.RandomZoom(0.2, 0.2)   # two numbers: height and width are drawn separately" },
+  shear: { name: "Shear", s: [["k", "Shear", -1, 1, 0.05, 0.35, ""]], m: v => ({ ...I, b: v.k }),
+    what: "Push the lower half one way and the upper half the other way, so a rectangle leans.",
+    use: "Handwriting, and signs seen from the side.",
+    care: "Strong shear looks unnatural. Stay below about 0.2.",
+    cv: v => `M = np.float32([[1, ${v.k}, -${v.k}*h/2], [0, 1, 0]])\ncv2.warpAffine(img, M, (w, h))`,
+    keras: v => `layers.RandomShear(${num(Math.abs(v.k))}, 0)   # measured from the top-left corner, so it also shifts` },
+  brightness: { name: "Brightness", s: [["b", "Brightness", 0.3, 2, 0.05, 1.5, "×"]], px: v => p => p * v.b, rule: v => `new value = min(255, old value × ${v.b})`,
+    what: "Multiply every pixel value. Nothing moves, only the light changes.",
+    use: "Photos taken at different times of day or in different rooms.",
+    care: "When brightness or colour is the answer: ripe or unripe fruit, medical stains.",
+    cv: v => `cv2.convertScaleAbs(img, alpha=${v.b})`, keras: () => "layers.RandomBrightness(0.2)   # Keras adds a value instead of multiplying" },
+  noise: { name: "Noise", s: [["n", "Noise", 0, 80, 1, 30, ""]], px: v => p => p + gauss() * v.n, rule: v => `new value = old value + a random number (standard deviation ${v.n})`,
+    what: "Add a small random number to every pixel.",
+    use: "Cheap cameras and dark photos.",
+    care: "Too much noise hides the details that separate similar classes.",
+    cv: v => `img + np.random.normal(0, ${v.n}, img.shape)   # then clip to 0..255`, keras: () => "layers.GaussianNoise(0.1)   # for pixel values 0..1" },
+  erase: { name: "Random erasing", s: [["e", "Box size", 5, 70, 1, 30, " %"]], erase: true, rule: v => `a box of ${Math.round(W * v.e / 100)}×${Math.round(H * v.e / 100)} pixels becomes grey`,
+    what: "Cover a random box. The network has to use the rest of the object.",
+    use: "Objects that are often partly hidden, such as people in a crowd.",
+    care: "A box larger than the object removes the answer.",
+    cv: () => "img[y:y+h, x:x+w] = 127", keras: () => "layers.RandomErasing()" },
+};
+
+/* ---------- 1. Explorer ---------- */
+let type = "hflip", point = [123, 190], eraseAt = [0.45, 0.6];
+const values = Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, Object.fromEntries(t.s.map(s => [s[0], s[5]]))]));
+const photo = new Image();
+
+function dot(ctx, x, y) {
+  ctx.lineWidth = 3; ctx.strokeStyle = "#000"; ctx.fillStyle = "#ffb81c";
+  ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill(); ctx.stroke();
+}
+function showType() {
+  const t = TYPES[type], v = values[type], A = $("before").getContext("2d"), B = $("after").getContext("2d", { willReadFrequently: true });
+  const m = t.m ? t.m(v) : I, [x, y] = point;
+  drawWarped(A, photo, I);
+  if (type === "crop") {
+    const w = W * v.p / 100, h = H * v.p / 100;
+    A.strokeStyle = "#ffb81c"; A.lineWidth = 4; A.strokeRect((W - w) * v.x / 100, (H - h) * v.y / 100, w, h);
+  }
+  drawWarped(B, photo, m);
+  if (t.px) eachPixel(B, t.px(v));
+  if (t.erase) { const w = W * v.e / 100, h = H * v.e / 100; B.fillStyle = "#7f7f7f"; B.fillRect((W - w) * eraseAt[0], (H - h) * eraseAt[1], w, h); }
+  const [nx, ny] = move(m, x, y), inside = nx >= 0 && nx <= W && ny >= 0 && ny <= H;
+  if (t.m) { dot(A, x, y); if (inside) dot(B, nx, ny); }
+  $("after-text").textContent = "After: " + t.name.toLowerCase();
+
+  const dx = x - CX, dy = y - CY, n = c => num(c).replace(/^−.*/, s => `(${s})`), q = c => c < 0 ? `(${num(c, 1)})` : num(c, 1);
+  const line = (name, p, r, c0, s, out) => `${name} = ${n(p)}·${q(dx)} + ${n(r)}·${q(dy)} + ${c0}${s ? " " + plus(s) : ""} = ${num(out, 1)}`;
+  const maths = t.m
+    ? `<h4>The matrix</h4><div class="matrix">${[m.a, m.b, m.c, m.d].map(c => `<span>${num(c)}</span>`).join("")}</div>
+       ${m.tx || m.ty ? `<p>then shift by (${num(m.tx, 1)}, ${num(m.ty, 1)})</p>` : ""}
+       <h4>The yellow pixel</h4><p>It starts at (${num(x, 0)}, ${num(y, 0)}). The centre is (${CX}, ${CY}), so it is ${num(dx, 0)} across and ${num(dy, 0)} down from there.</p>
+       <pre>${line("x′", m.a, m.b, CX, m.tx, nx)}\n${line("y′", m.c, m.d, CY, m.ty, ny)}</pre>${inside ? "" : `<p class="bad">That is outside the picture, so this pixel is lost.</p>`}`
+    : `<h4>The rule</h4><pre>${t.rule(v)}</pre><p>No pixel changes its place.</p>`;
+  $("explain").innerHTML = `<div><h3>${t.name}</h3><p>${t.what}</p><h4>Use it for</h4><p>${t.use}</p><p class="warn"><b>Careful:</b> ${t.care}</p></div>
+    <div>${maths}</div><div><h4>OpenCV / NumPy</h4><pre>${t.cv(v)}</pre></div><div><h4>Keras (random, for training)</h4><pre>${t.keras(v)}</pre></div>`;
+}
+function chooseType(k) {
+  type = k;
+  for (const b of $("types").children) b.setAttribute("aria-pressed", b.dataset.k === k);
+  const t = TYPES[k], v = values[k];
+  $("sliders").replaceChildren(...t.s.map(([key, label, min, max, step, , unit]) => {
+    const out = el("output", { textContent: num(v[key]) + unit });
+    const input = el("input", { type: "range", min, max, step });
+    input.value = v[key];
+    input.oninput = () => { v[key] = +input.value; out.textContent = num(v[key]) + unit; showType(); };
+    const head = el("span", {}, label + ": ", out);
+    return el("label", {}, head, input);
+  }));
+  if (!t.s.length) $("sliders").append(el("span", { className: "muted", textContent: "A flip has no strength: it happens or it doesn't. In training, each image is flipped with a 50 % chance." }));
+  showType();
+}
+$("types").append(...Object.entries(TYPES).map(([k, t]) => { const b = el("button", { type: "button", textContent: t.name, onclick: () => chooseType(k) }); b.dataset.k = k; return b; }));
+$("before").onclick = e => {
+  const r = e.target.getBoundingClientRect();
+  point = [Math.round((e.clientX - r.left) / r.width * W), Math.round((e.clientY - r.top) / r.height * H)];
+  showType();
+};
+
+/* ---------- 2. Random batch ---------- */
+const u = (a, b) => a + Math.random() * (b - a);
+const PARTS = {
+  hflip: { on: true, label: "Horizontal flip", m: () => Math.random() < 0.5 ? TYPES.hflip.m() : I, k: () => 'layers.RandomFlip("horizontal")' },
+  rotation: { on: true, label: "Rotation ±15°", m: s => rot(u(-15, 15) * s), k: (s, f) => `layers.RandomRotation(${num(15 * s / 360, 3)}${f})            # ±${num(15 * s, 1)}°` },
+  stretch: { on: true, label: "Zoom and stretch ±15 %", m: s => ({ ...I, a: u(1 - 0.15 * s, 1 + 0.15 * s), d: u(1 - 0.15 * s, 1 + 0.15 * s) }), k: (s, f) => `layers.RandomZoom(${num(0.15 * s, 3)}, ${num(0.15 * s, 3)}${f})` },
+  translation: { on: true, label: "Translation ±10 %", m: s => ({ ...I, tx: u(-0.1, 0.1) * s * W, ty: u(-0.1, 0.1) * s * H }), k: (s, f) => `layers.RandomTranslation(${num(0.1 * s, 2)}, ${num(0.1 * s, 2)}${f})` },
+  brightness: { on: false, label: "Brightness ±20 %", px: s => { const d = u(-0.2, 0.2) * s * 255; return p => p + d; }, k: s => `layers.RandomBrightness(${num(0.2 * s, 2)})` },
+};
+let epoch = 0;
+function newBatch(count = true) {
+  if (count) epoch++;
+  const s = +$("strength").value, fill = $("fill").value, on = Object.values(PARTS).filter(p => p.box.checked);
+  $("epoch").textContent = `Epoch ${epoch}: 8 versions of one photo`;
+  for (const c of $("grid").children) {
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    let m = I;
+    for (const p of on) if (p.m) m = mul(p.m(s), m);
+    drawWarped(ctx, photo, m, fill, 0.5);
+    for (const p of on) if (p.px) eachPixel(ctx, p.px(s));
+  }
+  const f = fill === "reflect" ? "" : `, fill_mode="${fill}"`;
+  $("code").textContent = `augment = keras.Sequential([\n${on.map(p => "    " + p.k(s, f) + (p.k(s, f).includes("#") ? "" : ",")).join("\n").replace(/\)( +)#/g, "),$1#") || "    # nothing switched on"}\n])\nnew_images = augment(images, training=True)   # training=False changes nothing`;
+}
+$("checks").append(...Object.values(PARTS).map(p => { p.box = el("input", { type: "checkbox", checked: p.on, onchange: () => newBatch(false) }); return el("label", {}, p.box, p.label); }));
+$("grid").append(...Array.from({ length: 8 }, () => { const c = el("canvas", { width: W / 2, height: H / 2 }); c.setAttribute("role", "img"); c.setAttribute("aria-label", "Randomly augmented car photo"); return c; }));
+$("again").onclick = () => newBatch();
+$("strength").onchange = $("fill").onchange = () => newBatch(false);
+
+/* ---------- 3. Is the label still right? ---------- */
+const CASES = [
+  { what: "car", label: "car", op: "Horizontal flip", m: () => TYPES.hflip.m(), safe: true, why: "A car facing the other way is still a car." },
+  { what: "6", label: "six", op: "Rotation by 180°", m: () => rot(180), safe: false, why: "It now reads 9, but the label still says six." },
+  { what: "b", label: "letter b", op: "Horizontal flip", m: () => TYPES.hflip.m(), safe: false, why: "The mirror image of b is d." },
+  { what: "8", label: "eight", op: "Rotation by 12°", m: () => rot(12), safe: true, why: "People write at a small angle all the time." },
+  { what: "car", label: "car", op: "Small random crop", m: () => TYPES.crop.m({ p: 28, x: 45, y: 0 }), safe: false, why: "The car is not in the picture any more." },
+  { what: "→", label: "turn right", op: "Horizontal flip", m: () => TYPES.hflip.m(), safe: false, why: "The sign now says turn left. For a self-driving car that is a dangerous mistake." },
+  { what: "car", label: "car", op: "Darker, ×0.5", m: () => I, px: p => p * 0.5, safe: true, why: "The same car in the evening." },
+  { what: "3", label: "three", op: "Translation", m: () => ({ ...I, tx: 70, ty: -20 }), safe: true, why: "Moving a digit does not change which digit it is." },
+];
+let right = 0, answered = 0;
+function makeCases() {
+  $("cases").replaceChildren(...CASES.map(q => {
+    const c = el("canvas", { width: 360, height: 240 }), ctx = c.getContext("2d", { willReadFrequently: true });
+    c.setAttribute("role", "img"); c.setAttribute("aria-label", `${q.label} after: ${q.op}`);
+    if (q.what === "car") { drawWarped(ctx, photo, q.m(), "constant", 0.75); if (q.px) eachPixel(ctx, q.px); }
+    else {
+      const g = el("canvas", { width: W, height: H }), t = g.getContext("2d");
+      t.fillStyle = "#fff"; t.fillRect(0, 0, W, H);
+      t.fillStyle = "#15241c"; t.font = "700 250px 'DejaVu Sans', Verdana, sans-serif"; t.textAlign = "center";
+      const b = t.measureText(q.what);
+      t.fillText(q.what, CX, CY + (b.actualBoundingBoxAscent - b.actualBoundingBoxDescent) / 2);
+      drawWarped(ctx, g, q.m(), "constant", 0.75, "#fff");
+    }
+    const answer = el("p", { className: "answer" });
+    const buttons = [["Label is right", true], ["Label is wrong", false]].map(([text, says]) => el("button", { type: "button", textContent: text, onclick: () => {
+      const good = says === q.safe;
+      answered++; right += good;
+      answer.replaceChildren(el("b", { className: good ? "ok" : "bad", textContent: good ? "Correct. " : "Not quite. " }), q.why);
+      buttons.forEach(b => b.disabled = true);
+      $("score").textContent = `${right} of ${answered} correct` + (answered === CASES.length ? ". Flip, turn and crop only as far as the label allows." : "");
+    } }));
+    return el("div", { className: "case" }, c, el("p", {}, el("b", { textContent: q.op }), el("br"), `Label: “${q.label}”`), answer, el("div", { className: "row" }, ...buttons));
+  }));
+}
+
+/* ---------- 4. Scores ---------- */
+function showScores() {
+  const rows = RESULTS.rows, base = rows.find(r => r.type === "none"), best = rows.find(r => r.type === "combined");
+  $("results-text").innerHTML = `The same small CNN was trained on only ${RESULTS.train_images} handwritten digits, ${RESULTS.seeds} times per type, always for ${RESULTS.steps.toLocaleString("en-US")} steps. Without augmentation it gets <b>${base.test.toFixed(1)} %</b> of 10,000 new digits right. With rotation, shift and stretch together: <b>${best.test.toFixed(1)} %</b>. On digits that were moved and turned, the gap is larger: ${base.moved.toFixed(1)} % against ${best.moved.toFixed(1)} %.`;
+  const lo = Math.floor(Math.min(...rows.flatMap(r => [r.test, r.moved])) / 5) * 5, at = v => (v - lo) / (100 - lo) * 100;
+  $("scores").innerHTML = `<tr><th>Augmentation</th><th style="width:50%">${lo} % <span style="float:right">100 %</span></th><th class="num">normal</th><th class="num">moved</th></tr>` +
+    [...rows].sort((a, b) => b.test - a.test).map(r => `<tr class="${r.type === "none" ? "base" : ""}" title="normal test: lowest run ${r.min.toFixed(1)} %, highest run ${r.max.toFixed(1)} %"><td>${r.name}</td>
+      <td><div class="plot"><u style="left:${at(base.test)}%"></u><i class="moved" style="left:${at(r.moved)}%"></i><i style="left:${at(r.test)}%"></i></div></td>
+      <td class="num">${r.test.toFixed(1)} %</td><td class="num">${r.moved.toFixed(1)} %</td></tr>`).join("");
+}
+
+/* ---------- 5. Questions ---------- */
+const QUIZ = [
+  ["Why not augment the test images?", "The test must measure real photos. If you change them, you measure something else, and the score changes every time."],
+  ["Does augmentation make the dataset on disk bigger?", "Usually not. The number of files stays the same. Each image is changed in memory, in a new random way, every time it is used."],
+  ["What is the difference between zoom and stretch?", "Zoom multiplies width and height by the same number, so the shape stays. Stretch uses two different numbers, so a circle becomes an ellipse."],
+  ["A pixel is at x = 100 in a photo 480 pixels wide. Where is it after a horizontal flip?", "With pixel numbers 0 to 479: x′ = 479 − 100 = 379."],
+  ["RandomRotation(0.1) in Keras: how many degrees?", "0.1 of a full turn: up to 36° in each direction. For ±15° write 15/360."],
+];
+$("quiz").innerHTML = QUIZ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("");
+
+photo.onload = () => { chooseType("hflip"); newBatch(); makeCases(); };
+photo.src = window.PHOTO;
+showScores();
+</script>
+</body>
+</html>

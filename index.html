@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Computer Vision Learning</title>
-  <meta name="description" content="Learn computer vision step by step: six lessons from opening a photo in Python to looking inside a neural network, with interactive labs.">
+  <meta name="description" content="Learn computer vision step by step: seven lessons from opening a photo in Python to looking inside a neural network, with interactive labs.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f3326'/%3E%3Cpath d='M6 6h5v5H6zM13.5 6h5v5h-5zM21 6h5v5h-5zM6 13.5h5v5H6zM21 13.5h5v5h-5zM6 21h5v5H6zM13.5 21h5v5h-5zM21 21h5v5h-5z' fill='%23b9d0c2'/%3E%3Cpath d='M13.5 13.5h5v5h-5z' fill='%23ffb81c'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Changed a CSS or JS file? Raise its ?v= number, or browsers may keep the old copy. -->
   <link rel="stylesheet" href="assets/theme.css?v=2">
-  <link rel="stylesheet" href="assets/home.css?v=2">
+  <link rel="stylesheet" href="assets/home.css?v=3">
 </head>
 <body>
 
@@ -31,10 +31,10 @@
     <div class="wrap">
       <div>
         <h1>See how a computer sees</h1>
-        <p>Six lessons, from opening a photo in Python to looking inside a neural network. Read, run the code, and try the maths in your browser.</p>
+        <p>Seven lessons, from opening a photo in Python to looking inside a neural network. Read, run the code, and try the maths in your browser.</p>
         <div class="hero__links">
           <a class="btn" href="#journey">Start with Day 2</a>
-          <a href="day-7/cnn_vision_lab.html">See the newest lab</a>
+          <a href="day-8/augmentation_lab.html">See the newest lab</a>
         </div>
       </div>
 
@@ -57,7 +57,7 @@
   <section class="section">
     <div class="wrap course">
       <aside class="topics" id="topics" aria-labelledby="topics-title">
-        <h2 id="topics-title">All 70 topics</h2>
+        <h2 id="topics-title">All 84 topics</h2>
         <input class="search" id="search" type="search" placeholder="Search, e.g. stride" aria-label="Search topics" autocomplete="off">
         <p id="search-status" aria-live="polite"></p>
         <details class="group">
@@ -161,10 +161,29 @@
             <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-7/cnn_layers_visualized.ipynb"><b>Tested notebook</b><small>every claim checked against the real networks</small></a></li>
           </ul>
         </details>
+        <details class="group">
+          <summary>Day 8: Data augmentation <span>14<i> topics</i></span></summary>
+          <ul>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/README.md#1-what-is-data-augmentation"><b>What is data augmentation</b><small>new training images from the ones you have</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/README.md#2-why-use-it"><b>Why use it</b><small>less overfitting, no new photos to label</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/README.md#flips"><b>Horizontal and vertical flips</b><small>mirror the columns or the rows</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/README.md#rotation"><b>Rotation</b><small>turn around the centre, ±15° is usually enough</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/README.md#scaling-and-zoom"><b>Scaling and zoom</b><small>the same factor for width and height</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/README.md#cropping"><b>Random cropping</b><small>cut a window, resize it, used by AlexNet</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/README.md#translation"><b>Translation</b><small>slide the image left, right, up or down</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/README.md#stretching-and-shear"><b>Stretching and shear</b><small>change the shape: wider, taller, leaning</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/README.md#colour-noise-and-erasing"><b>Colour, noise and erasing</b><small>brightness, contrast, hue, blur, random erasing</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/README.md#5-the-maths-one-matrix-for-everything"><b>One matrix for everything</b><small>follow one pixel through a 2×2 matrix</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/README.md#7-which-type-for-which-task"><b>Which type for which task</b><small>and when a flip breaks the label</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/README.md#8-does-it-help-we-measured-it"><b>Does it help? Measured</b><small>11 types, the same CNN, 200 training digits</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/README.md#9-augmentation-in-keras"><b>Augmentation in Keras</b><small>RandomFlip, RandomRotation, RandomZoom and more</small></a></li>
+            <li><a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/data_augmentation.ipynb"><b>Tested notebook</b><small>by hand = OpenCV, random batches, boxes</small></a></li>
+          </ul>
+        </details>
       </aside>
 
       <div class="course__main">
-      <h2 id="journey">One photo, six lessons</h2>
+      <h2 id="journey">One photo, seven lessons</h2>
       <p>The pictures show what each lesson does, using the same photo every time. Start at the top if you are new.</p>
       <div class="progress"><span class="progress__cells" id="progress-cells" aria-hidden="true"></span><span id="progress-text" aria-live="polite"></span></div>
       <ol class="lessons">
@@ -247,6 +266,20 @@
             </div>
           </div>
         </li>
+        <li class="lesson" id="day-8">
+          <a href="day-8/augmentation_lab.html" tabindex="-1" aria-hidden="true"><img src="assets/journey/day8.jpg" width="720" height="480" alt="Nine versions of the car photo: flipped, turned, zoomed, cropped, shifted, stretched and darker" loading="lazy"></a>
+          <div>
+            <span class="lesson__day">Day 8</span>
+            <h3>Data augmentation</h3>
+            <p>Turn one photo into many: flip, rotate, zoom, crop, shift and stretch it. Then measure which types really help a network.</p>
+            <div class="lesson__links">
+              <a class="btn" href="day-8/augmentation_lab.html">Open the lab</a>
+              <a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/README.md">Notes</a>
+              <a href="https://github.com/shamiulriyad/Computer-Vision-Learning/blob/main/day-8/data_augmentation.ipynb">Notebook</a>
+              <button class="done" type="button" data-day="8" aria-label="Mark as done, Day 8" aria-pressed="false">Mark as done</button>
+            </div>
+          </div>
+        </li>
       </ol>
       </div>
     </div>
@@ -255,7 +288,7 @@
   <section class="section labs" id="labs">
     <div class="wrap">
       <h2>Learn by trying</h2>
-      <p>Three labs that run in your browser. Nothing to install.</p>
+      <p>Four labs that run in your browser. Nothing to install.</p>
       <div class="labs__grid">
         <a class="lab" href="Day-4/convolution_lab.html">
           <picture><source srcset="assets/lab_day4_dark.png" media="(prefers-color-scheme: dark)"><img src="assets/lab_day4.png" width="800" height="512" alt="" loading="lazy"></picture>
@@ -268,6 +301,10 @@
         <a class="lab" href="day-7/cnn_vision_lab.html">
           <picture><source srcset="assets/lab_day7_dark.png" media="(prefers-color-scheme: dark)"><img src="assets/lab_day7.png" width="800" height="512" alt="" loading="lazy"></picture>
           <b>CNN Vision Lab</b>Click through every layer of five trained networks.
+        </a>
+        <a class="lab" href="day-8/augmentation_lab.html">
+          <picture><source srcset="assets/lab_day8_dark.png" media="(prefers-color-scheme: dark)"><img src="assets/lab_day8.png" width="800" height="512" alt="" loading="lazy"></picture>
+          <b>Augmentation Lab</b>Flip, turn and stretch a photo, and follow one pixel through the maths.
         </a>
       </div>
     </div>

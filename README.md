@@ -19,7 +19,7 @@
 
 ## ▶️ Try it in your browser
 
-Three interactive labs. Nothing to install.
+Four interactive labs. Nothing to install.
 
 <table>
   <tr>
@@ -39,12 +39,20 @@ Three interactive labs. Nothing to install.
       <br>Click through every layer of VGG16, ResNet50 and three more.
     </td>
   </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <a href="https://shamiulriyad.github.io/Computer-Vision-Learning/day-8/augmentation_lab.html"><img src="assets/lab_day8.png" alt="Augmentation Lab: a car photo before and after a rotation"></a>
+      <br><b><a href="https://shamiulriyad.github.io/Computer-Vision-Learning/day-8/augmentation_lab.html">Augmentation Lab</a></b>
+      <br>Flip, turn and stretch a photo, and follow one pixel through the maths.
+    </td>
+  </tr>
 </table>
 
 ## 🗺️ The journey
 
 | Day | Topic | What you learn | Open |
 |:---:|---|---|---|
+| **8** | **Data augmentation** | Flips, rotation, zoom, crop, shift, stretch: how each works and which ones help | [Notes](day-8/README.md) · [Notebook](day-8/data_augmentation.ipynb) · [Lab](https://shamiulriyad.github.io/Computer-Vision-Learning/day-8/augmentation_lab.html) |
 | **7** | **What each CNN layer sees** | VGG16 layer by layer, ResNet, Inception, MobileNet, EfficientNet, Grad-CAM | [Notes](day-7/README.md) · [Notebook](day-7/cnn_layers_visualized.ipynb) · [Lab](https://shamiulriyad.github.io/Computer-Vision-Learning/day-7/cnn_vision_lab.html) |
 | **6** | **Pooling, LeNet-5, AlexNet** | Max and average pooling, two classic networks worked out by hand | [Notes](Day-6/README.md) · [Notebook](Day-6/pooling_lenet_alexnet.ipynb) |
 | **5** | **Padding and strides** | Same vs valid padding, stride, the output size formula | [Notes](Day-5/README.md) · [Notebook](Day-5/padding_and_strides_demo.ipynb) · [Lab](https://shamiulriyad.github.io/Computer-Vision-Learning/Day-5/padding_stride_lab.html) |
@@ -52,7 +60,7 @@ Three interactive labs. Nothing to install.
 | **3** | **CNN theory** | Architecture, edge filters, backpropagation, transfer learning | [Notes](Day-3/README.md) · [Notebook](Day-3/filters_demo.ipynb) |
 | **2** | **OpenCV basics** | Read, crop, resize, draw, blur, find edges, warp | [Notebooks](Day-2/) |
 
-Looking for one topic? The website has [all 70 topics, each linked to where it is taught](https://shamiulriyad.github.io/Computer-Vision-Learning/#topics).
+Looking for one topic? The website has [all 84 topics, each linked to where it is taught](https://shamiulriyad.github.io/Computer-Vision-Learning/#topics).
 
 ## 🚀 Run it yourself
 
@@ -60,7 +68,7 @@ Looking for one topic? The website has [all 70 topics, each linked to where it i
 git clone https://github.com/shamiulriyad/Computer-Vision-Learning.git
 cd Computer-Vision-Learning
 pip install -r requirements.txt        # Day 2 and 3
-pip install tensorflow "numpy<2.5"     # Day 5, 6 and 7 notebooks
+pip install tensorflow "numpy<2.5"     # Day 5 to 8 notebooks
 ```
 
 Open each notebook **from inside its own day folder**, so the image paths work.

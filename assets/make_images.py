@@ -2,7 +2,7 @@
 
     python assets/make_images.py
 
-Needs numpy and pillow. Writes assets/journey/day2.jpg ... day7.jpg and assets/photo.js
+Needs numpy and pillow. Writes assets/journey/day2.jpg ... day8.jpg and assets/photo.js
 (the photo as text, so the live filter also works when index.html is opened from disk).
 """
 import base64
@@ -108,6 +108,26 @@ for k, name in enumerate(["block1_conv2", "block2_conv2", "block3_conv3", "block
     im.paste(tile.resize((238, 238), Image.NEAREST), ((k % 3) * 241, (k // 3) * 241))
 im.paste(Image.open(lab / "vgg16_cam.jpg").resize((238, 238), Image.LANCZOS), (482, 241))
 save(im, 7)
+
+# Day 8: nine versions of the photo, the original in the middle.
+def affine(a, b, c, d, tx=0, ty=0):
+    """Apply [[a, b], [c, d]] around the centre, then shift. Pillow wants the way back, so invert it."""
+    k = a * d - b * c
+    ia, ib, ic, id_ = d / k, -b / k, -c / k, a / k
+    cx, cy = W / 2, H / 2
+    return photo.transform((W, H), Image.Transform.AFFINE,
+                           (ia, ib, cx - ia * (cx + tx) - ib * (cy + ty), ic, id_, cy - ic * (cx + tx) - id_ * (cy + ty)),
+                           Image.Resampling.BICUBIC, fillcolor=tuple(BOARD))
+
+
+versions = [photo.transpose(Image.Transpose.FLIP_LEFT_RIGHT), affine(0.966, 0.259, -0.259, 0.966), affine(1.5, 0, 0, 1.5),
+            photo.crop((40, 130, 490, 430)).resize((W, H), Image.LANCZOS), photo, affine(1, 0, 0, 1, 170, 60),
+            affine(1, 0, 0, 1.5), affine(1, 0.35, 0, 1), photo.point(lambda v: v * 0.5)]
+im = Image.new("RGB", (W, H), "white")
+for k, v in enumerate(versions):
+    im.paste(v.resize((238, 158), Image.LANCZOS), ((k % 3) * 241, (k // 3) * 161))
+ImageDraw.Draw(im).rectangle([241, 161, 478, 318], outline=AMBER, width=5)
+save(im, 8)
 
 # The live filter works on a 480 x 320 copy.
 buf = io.BytesIO()

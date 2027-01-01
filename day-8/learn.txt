@@ -1,0 +1,12 @@
+data augmntation
+
+what is augmantation
+
+why use this augmentation.
+
+whice type of augmaentaing use like: Horizontal/vertical flips, rotation, scaling/zoom, cropping, translation, and stretching.etc
+
+explane all 
+
+
+

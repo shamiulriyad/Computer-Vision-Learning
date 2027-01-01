@@ -1,0 +1,124 @@
+Day-8: Data augmentation
+========================
+Quick revision notes. Full notes: README.md   Notebook: data_augmentation.ipynb
+Try every type: augmentation_lab.html   Number checker: verify_day8.py
+
+
+1. What is it?
+--------------
+  New training images made by changing the ones you have. The label stays.
+  A flipped car is still a car.
+
+  On the fly (usual)  changed in memory, new random version every epoch, no extra files
+  Offline             copies made once and saved on disk
+
+
+2. Why use it?
+--------------
+  - less overfitting: the network cannot learn a few images by heart
+  - it learns what does NOT matter: position, angle, size, light
+  - free: no new photos to collect or label
+  - prepares for real photos (crooked, dark, half hidden)
+
+  Limit: it adds variety, not new knowledge. Photos of the front of a car
+  never show the back.
+
+
+3. The types
+------------
+  GEOMETRIC (pixels move)
+    Horizontal flip   left <-> right          x' = (w - 1) - x      img[:, ::-1]
+    Vertical flip     top <-> bottom          y' = (h - 1) - y      img[::-1]
+    Rotation          turn around the centre  +-10 to 20 degrees is usual
+    Scaling / zoom    bigger or smaller       ONE factor, shape stays
+    Cropping          cut a window, resize    img[y1:y2, x1:x2]  (rows first)
+    Translation       slide                   x' = x + tx,  y' = y + ty
+    Stretching        wider or taller         TWO factors, shape changes
+    Shear             lean                    x' = x + k * y
+
+  PHOTOMETRIC (values change)
+    Brightness        v * b          Contrast   (v - mean) * c + mean
+    Hue               other colours  Noise      v + random number
+    Blur              average with the neighbours
+    Random erasing    cover a random box
+
+  MIXING (the label is mixed too)
+    MixUp             70 % cat + 30 % dog     CutMix   paste a piece of another image
+
+
+4. One matrix for all geometric types
+-------------------------------------
+  dx = x - cx,  dy = y - cy   (measured from the centre, y points DOWN)
+  x' = a*dx + b*dy + cx + tx
+  y' = c*dx + d*dy + cy + ty
+
+                     a       b       c       d
+    h. flip         -1       0       0       1
+    v. flip          1       0       0      -1
+    rotation       cos     sin    -sin     cos     (+ = counter-clockwise)
+    zoom             s       0       0       s
+    stretch         sx       0       0      sy
+    shear            1       k       0       1
+
+  Example: photo 480x320, centre (240, 160), pixel (123, 190), rotation +20
+    dx = -117, dy = 30,  cos = 0.940, sin = 0.342
+    x' =  0.940*(-117) + 0.342*30 + 240 = 140.3
+    y' = -0.342*(-117) + 0.940*30 + 160 = 228.2
+
+  Empty corners (fill_mode): constant, nearest, reflect, wrap
+
+
+5. Which type for which task?
+-----------------------------
+  RULE: the new image must still deserve the old label.
+
+    everyday photos        h. flip, crop, zoom, small rotation, brightness   NOT v. flip
+    digits, letters        small rotation, shift, stretch, shear             NOT flips, NOT 180
+    satellite, microscope  both flips, every angle
+    traffic signs          small rotation, zoom, brightness, blur            NOT h. flip
+    faces                  h. flip, brightness, small rotation               NOT v. flip
+
+    6 turned by 180 = 9     b mirrored = d     arrow right mirrored = arrow left
+
+  Object detection: flip the box too.  x1' = w - x2,  x2' = w - x1
+
+
+6. Measured: 200 MNIST digits, same CNN, 5 runs each, tested on 10,000
+----------------------------------------------------------------------
+                                normal       moved
+  Rotate + shift + stretch      94.0 %      89.2 %
+  Translation +-10 %            92.2 %      85.5 %
+  Pad 3, crop 28x28             91.9 %      86.0 %
+  Rotation +-15°                90.4 %      60.8 %
+  Stretch +-15 %                89.3 %      61.6 %
+  Shear +-0.2                   89.0 %      59.6 %
+  Zoom +-15 %                   88.7 %      60.6 %
+  No augmentation               87.5 %      57.4 %
+  Vertical flip                 83.1 %      50.8 %
+  Horizontal flip               83.0 %      55.7 %
+  Rotation +-180°               78.9 %      52.2 %
+
+  moved = the test digits after a random turn, shift and resize
+
+
+7. Keras
+--------
+  augment = keras.Sequential([
+      layers.RandomFlip("horizontal"),
+      layers.RandomRotation(15 / 360),       # part of a full turn; 0.1 = 36 degrees
+      layers.RandomZoom(0.15),               # NEGATIVE = zoom in
+      layers.RandomTranslation(0.1, 0.1),    # height, width
+      layers.RandomBrightness(0.2),
+  ])
+  Works in fit(). Does nothing in evaluate() and predict().
+  RandomCrop cuts the whole batch at ONE place.
+
+
+8. Common mistakes
+------------------
+  - augmenting validation or test images
+  - augment first, split later (copies of one photo on both sides): split FIRST
+  - flipping digits, text or traffic signs
+  - flipping the image but not the box
+  - too strong: if you cannot name it at once, the network cannot either
+  - uint8 overflow: 250 + 10 = 4, so use float and clip
